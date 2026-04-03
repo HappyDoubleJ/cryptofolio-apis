@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -24,45 +25,38 @@ public class JwtProvider {
         this.secretKey = Keys.hmacShaKeyFor(jwtConfig.getSecret().getBytes(StandardCharsets.UTF_8));
     }
 
-    public String createAccessToken(String userId, String email) {
-        return createToken(userId, email, jwtConfig.getAccessTokenExpiry());
-    }
-
-    public String createRefreshToken(String userId, String email) {
-        return createToken(userId, email, jwtConfig.getRefreshTokenExpiry());
-    }
-
-    private String createToken(String userId, String email, long expiry) {
+    public String createAccessToken(String email, String role) {
         Date now = new Date();
-        Date expiryDate = new Date(now.getTime() + expiry);
-
         return Jwts.builder()
-                .subject(userId)
-                .claim("email", email)
+                .subject(email)
+                .claim("role", role)
                 .issuedAt(now)
-                .expiration(expiryDate)
+                .expiration(new Date(now.getTime() + jwtConfig.getAccessTokenExpiry()))
                 .signWith(secretKey)
                 .compact();
     }
 
-    public boolean validateToken(String token) {
-        try {
-            Jwts.parser().verifyWith(secretKey).build().parseSignedClaims(token);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+    public String createRefreshToken() {
+        return UUID.randomUUID().toString();
     }
 
-    public Claims getClaims(String token) {
-        return Jwts.parser().verifyWith(secretKey).build().parseSignedClaims(token).getPayload();
+    public Claims validateAndGetClaims(String token) {
+        return Jwts.parser()
+                .verifyWith(secretKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 
-    public String getUserId(String token) {
-        return getClaims(token).getSubject();
+    public String getEmailFromToken(String token) {
+        return validateAndGetClaims(token).getSubject();
     }
 
-    public String getEmail(String token) {
-        return getClaims(token).get("email", String.class);
+    public long getAccessTokenExpiry() {
+        return jwtConfig.getAccessTokenExpiry();
+    }
+
+    public long getRefreshTokenExpiry() {
+        return jwtConfig.getRefreshTokenExpiry();
     }
 }

@@ -1,15 +1,22 @@
 services:
   db:
     image: postgres:16
-    container_name: internPoc-db
+    container_name: cryptofolio-db
+    env_file:
+      - .env
     environment:
-      POSTGRES_DB: internPoc
-      POSTGRES_USER: dev
-      POSTGRES_PASSWORD: dev1234
+      POSTGRES_DB: ${DB_NAME:-cryptofolio}
+      POSTGRES_USER: ${DB_USERNAME:-dev}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-dev1234}
     ports:
-      - "5433:5432"
+      - "${DB_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-dev} -d ${DB_NAME:-cryptofolio}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   pgdata:
