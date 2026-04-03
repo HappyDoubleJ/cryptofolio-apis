@@ -32,8 +32,20 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-oauth2-client")
 
-    // PostgreSQL
+    // Messaging & Caching
+    implementation("org.springframework.boot:spring-boot-starter-amqp")
+    implementation("org.springframework.boot:spring-boot-starter-data-redis")
+
+    // Database
     runtimeOnly("org.postgresql:postgresql")
+    implementation("org.flywaydb:flyway-core")
+    implementation("org.flywaydb:flyway-database-postgresql")
+
+    // Monitoring
+    runtimeOnly("io.micrometer:micrometer-registry-prometheus")
+
+    // .env 파일 로딩
+    implementation("me.paulschwarz:spring-dotenv:4.0.0")
 
     // JWT
     implementation("io.jsonwebtoken:jjwt-api:0.12.6")
@@ -50,6 +62,7 @@ dependencies {
     // Test
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.security:spring-security-test")
+    testRuntimeOnly("com.h2database:h2")
 }
 
 tasks.withType<Test> {

@@ -28,7 +28,16 @@ public enum ErrorCode {
     MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "M002", "회원을 찾을 수 없습니다."),
     CANNOT_UNLINK_SOCIAL(HttpStatus.BAD_REQUEST, "M003", "최소 1개의 로그인 수단이 필요합니다."),
     SAME_PASSWORD(HttpStatus.BAD_REQUEST, "M004", "현재 비밀번호와 동일한 비밀번호입니다."),
-    PASSWORD_MISMATCH(HttpStatus.BAD_REQUEST, "M005", "현재 비밀번호가 올바르지 않습니다.");
+    PASSWORD_MISMATCH(HttpStatus.BAD_REQUEST, "M005", "현재 비밀번호가 올바르지 않습니다."),
+
+    // 수집 (COL)
+    COLLECTION_ALREADY_IN_PROGRESS(HttpStatus.CONFLICT, "COL001", "이미 진행 중인 수집 작업이 있습니다."),
+    COLLECTION_JOB_NOT_FOUND(HttpStatus.NOT_FOUND, "COL002", "수집 작업을 찾을 수 없습니다."),
+    COLLECTION_SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "COL003", "수집 기능이 일시 중단되었습니다."),
+
+    // 거래소 (EX)
+    EXCHANGE_API_KEY_NOT_FOUND(HttpStatus.NOT_FOUND, "EX001", "거래소 API 키를 찾을 수 없습니다."),
+    EXCHANGE_API_KEY_INVALID(HttpStatus.BAD_REQUEST, "EX002", "유효하지 않은 거래소 API 키입니다.");
 
     private final HttpStatus status;
     private final String code;

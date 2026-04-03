@@ -1,22 +1,46 @@
+version: '3.8'
 services:
-  db:
-    image: postgres:16
+  postgres:
+    image: postgres:16-alpine
     container_name: cryptofolio-db
     env_file:
       - .env
-    environment:
-      POSTGRES_DB: ${DB_NAME:-cryptofolio}
-      POSTGRES_USER: ${DB_USERNAME:-dev}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-dev1234}
     ports:
-      - "${DB_PORT:-5433}:5432"
+      - "${DB_PORT}:5432"
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-dev} -d ${DB_NAME:-cryptofolio}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: cryptofolio-redis
+    command: redis-server --appendonly yes --maxmemory 1gb --maxmemory-policy allkeys-lru
+    ports:
+      - "${REDIS_PORT}:6379"
+    volumes:
+      - redis-data:/data
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: cryptofolio-mq
+    ports:
+      - "${RABBITMQ_PORT}:5672"
+      - "25672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
 volumes:
-  pgdata:
+  postgres-data:
+  redis-data:
+  rabbitmq-data:
