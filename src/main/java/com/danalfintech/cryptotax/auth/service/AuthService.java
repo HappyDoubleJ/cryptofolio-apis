@@ -58,7 +58,7 @@ public class AuthService {
     }
 
     private TokenResponse issueTokens(Member member) {
-        String accessToken = jwtProvider.createAccessToken(member.getEmail(), member.getRole().name());
+        String accessToken = jwtProvider.createAccessToken(member.getId(), member.getEmail(), member.getRole().name());
         String refreshToken = refreshTokenService.createRefreshToken(member);
         return new TokenResponse(accessToken, refreshToken, jwtProvider.getAccessTokenExpiry());
     }

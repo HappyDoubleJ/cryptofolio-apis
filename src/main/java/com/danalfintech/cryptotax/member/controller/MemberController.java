@@ -1,5 +1,6 @@
 package com.danalfintech.cryptotax.member.controller;
 
+import com.danalfintech.cryptotax.global.security.CustomUserDetails;
 import com.danalfintech.cryptotax.member.dto.*;
 import com.danalfintech.cryptotax.member.service.MemberService;
 import jakarta.validation.Valid;
@@ -18,40 +19,45 @@ public class MemberController {
     private final MemberService memberService;
 
     @GetMapping("/me")
-    public ResponseEntity<MemberProfileResponse> getMyProfile(@AuthenticationPrincipal String email) {
-        return ResponseEntity.ok(memberService.getMyProfile(email));
+    public ResponseEntity<MemberProfileResponse> getMyProfile(
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        return ResponseEntity.ok(memberService.getMyProfile(userDetails.getEmail()));
     }
 
     @PutMapping("/me")
-    public ResponseEntity<Void> updateNickname(@AuthenticationPrincipal String email,
-                                                @Valid @RequestBody UpdateNicknameRequest request) {
-        memberService.updateNickname(email, request);
+    public ResponseEntity<Void> updateNickname(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @Valid @RequestBody UpdateNicknameRequest request) {
+        memberService.updateNickname(userDetails.getEmail(), request);
         return ResponseEntity.ok().build();
     }
 
     @PutMapping("/me/password")
-    public ResponseEntity<Void> changePassword(@AuthenticationPrincipal String email,
-                                                @Valid @RequestBody ChangePasswordRequest request) {
-        memberService.changePassword(email, request);
+    public ResponseEntity<Void> changePassword(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @Valid @RequestBody ChangePasswordRequest request) {
+        memberService.changePassword(userDetails.getEmail(), request);
         return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/me")
-    public ResponseEntity<Void> withdraw(@AuthenticationPrincipal String email) {
-        memberService.withdraw(email);
+    public ResponseEntity<Void> withdraw(
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        memberService.withdraw(userDetails.getEmail());
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/me/social")
     public ResponseEntity<List<SocialAccountResponse>> getSocialAccounts(
-            @AuthenticationPrincipal String email) {
-        return ResponseEntity.ok(memberService.getSocialAccounts(email));
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        return ResponseEntity.ok(memberService.getSocialAccounts(userDetails.getEmail()));
     }
 
     @DeleteMapping("/me/social/{provider}")
-    public ResponseEntity<Void> unlinkSocialAccount(@AuthenticationPrincipal String email,
-                                                     @PathVariable String provider) {
-        memberService.unlinkSocialAccount(email, provider);
+    public ResponseEntity<Void> unlinkSocialAccount(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable String provider) {
+        memberService.unlinkSocialAccount(userDetails.getEmail(), provider);
         return ResponseEntity.noContent().build();
     }
 }

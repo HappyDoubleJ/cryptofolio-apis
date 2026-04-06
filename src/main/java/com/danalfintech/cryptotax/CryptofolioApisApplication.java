@@ -4,9 +4,9 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class InternPocApplication {
+public class CryptofolioApisApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(InternPocApplication.class, args);
+        SpringApplication.run(CryptofolioApisApplication.class, args);
     }
 }

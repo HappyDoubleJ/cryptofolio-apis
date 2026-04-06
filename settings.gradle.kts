@@ -1,1 +1,1 @@
-rootProject.name = "internPoc-apis"
+rootProject.name = "cryptofolio-apis"

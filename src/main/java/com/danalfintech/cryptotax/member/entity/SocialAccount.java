@@ -25,7 +25,7 @@ public class SocialAccount extends BaseTimeEntity {
     private String providerId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "member_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false)
     @Setter
     private Member member;
 }

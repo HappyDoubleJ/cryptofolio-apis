@@ -45,7 +45,7 @@ public class RefreshTokenService {
         }
 
         Member member = refreshToken.getMember();
-        String newAccessToken = jwtProvider.createAccessToken(member.getEmail(), member.getRole().name());
+        String newAccessToken = jwtProvider.createAccessToken(member.getId(), member.getEmail(), member.getRole().name());
 
         return new TokenResponse(newAccessToken, refreshTokenStr, jwtProvider.getAccessTokenExpiry());
     }

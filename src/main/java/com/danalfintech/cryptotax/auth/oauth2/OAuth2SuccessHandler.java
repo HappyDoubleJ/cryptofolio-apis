@@ -31,7 +31,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         CustomOAuth2User oAuth2User = (CustomOAuth2User) authentication.getPrincipal();
         Member member = oAuth2User.getMember();
 
-        String accessToken = jwtProvider.createAccessToken(member.getEmail(), member.getRole().name());
+        String accessToken = jwtProvider.createAccessToken(member.getId(), member.getEmail(), member.getRole().name());
         String refreshToken = refreshTokenService.createRefreshToken(member);
 
         String targetUrl = UriComponentsBuilder.fromUriString(redirectUri)

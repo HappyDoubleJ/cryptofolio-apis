@@ -25,10 +25,11 @@ public class JwtProvider {
         this.secretKey = Keys.hmacShaKeyFor(jwtConfig.getSecret().getBytes(StandardCharsets.UTF_8));
     }
 
-    public String createAccessToken(String email, String role) {
+    public String createAccessToken(Long userId, String email, String role) {
         Date now = new Date();
         return Jwts.builder()
                 .subject(email)
+                .claim("userId", userId)
                 .claim("role", role)
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + jwtConfig.getAccessTokenExpiry()))
