@@ -9,7 +9,7 @@ globs: ["**/security/**/*.java", "**/auth/**/*.java", "**/config/SecurityConfig.
 
 - **Access Token (30분)**: 서버에 저장하지 않음. 만료 전까지 유효.
 - **Refresh Token (14일)**: UUID 기반. DB 저장. 삭제 시 즉시 무효화.
-- Access Token의 subject는 `email`. claim에 `role` 포함.
+- Access Token의 subject는 `email`. claim에 `userId`, `role` 포함.
 - Refresh Token에는 사용자 정보를 넣지 않는다 (UUID만).
 - 비밀키는 환경변수로 관리. 최소 256bit. 절대 하드코딩하지 않는다.
 
@@ -38,18 +38,11 @@ globs: ["**/security/**/*.java", "**/auth/**/*.java", "**/config/SecurityConfig.
 
 ## 에러 응답 보안
 
-- 계정 열거 공격 방지: "이메일 또는 비밀번호가 올바르지 않습니다" (통일된 메시지).
 - 스택 트레이스를 클라이언트에 노출하지 않는다.
-- 비밀번호를 로그에 출력하지 않는다.
+- 민감 정보(토큰, 내부 ID 등)를 로그에 출력하지 않는다.
 
 ## CORS
 
 - `allowedOrigins`에 와일드카드(`*`)를 사용하지 않는다.
 - `allowCredentials`는 JWT+Header 방식이므로 `false` (프로덕션).
 - `allowedHeaders`에 `Authorization`, `Content-Type`만 명시한다.
-
-## 비밀번호
-
-- `PasswordEncoder` (BCrypt) 사용. 직접 해시하지 않는다.
-- 비밀번호 변경 시 현재 비밀번호 확인 필수.
-- 비밀번호 변경 후 모든 Refresh Token 삭제 (전 기기 로그아웃).

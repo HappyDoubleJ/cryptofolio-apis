@@ -18,7 +18,7 @@ global/
 
 ### config/
 - 하나의 Config 클래스는 하나의 관심사만 담당한다 (SRP).
-- `SecurityConfig`: HTTP 보안, CORS, 필터 체인. PasswordEncoder 빈 정의.
+- `SecurityConfig`: HTTP 보안, CORS, JWT 필터 체인, OAuth2 로그인 설정.
 - `JwtConfig`: JWT 관련 프로퍼티 바인딩 (`@ConfigurationProperties(prefix = "jwt")`).
 - `CorsProperties`: CORS 허용 출처를 yml에서 주입 (`@ConfigurationProperties(prefix = "app.cors")`).
 - `JpaConfig`: `@EnableJpaAuditing`.

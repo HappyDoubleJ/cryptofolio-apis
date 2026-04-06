@@ -19,7 +19,7 @@
 ```
 com.danalfintech.cryptotax/
 ├── global/          # 공통 인프라 (config, security, error, common)
-├── auth/            # 인증 (JWT, OAuth2, 로그인/회원가입)
+├── auth/            # 인증 (JWT, OAuth2 카카오 로그인)
 ├── member/          # 회원 (엔티티, 프로필 관리, 소셜 연동)
 ├── portfolio/       # 포트폴리오 관리
 ├── tax/             # 세금 시뮬레이션
@@ -41,6 +41,7 @@ com.danalfintech.cryptotax/
 
 ## Key Design Decisions
 
+- **카카오 OAuth2 로그인 전용**: 자체 회원가입/로그인 없음. 카카오 소셜 로그인만 지원. Google/Naver는 코드 스텁으로 확장 준비.
 - **Stateless JWT 인증**: 세션 없음. Authorization: Bearer 헤더 사용.
 - **Access Token(30분) + Refresh Token(14일)**: Refresh Token은 DB 저장.
 - **CSRF 비활성화**: JWT + Header 전송이므로 CSRF 불필요.

@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CryptoFolio - UI Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Quicksand:wght@400;500;600;700&family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-darkest: #0a0e1a;
+  --bg-dark: #111827;
+  --bg-card: #1a1f36;
+  --bg-card-hover: #1e2440;
+  --glass-bg: rgba(255,255,255,0.04);
+  --glass-bg-hover: rgba(255,255,255,0.08);
+  --glass-border: rgba(255,255,255,0.08);
+  --glass-border-hover: rgba(255,255,255,0.15);
+  --blue: #3b82f6;
+  --blue-glow: rgba(59,130,246,0.3);
+  --green: #10b981;
+  --green-glow: rgba(16,185,129,0.2);
+  --red: #ef4444;
+  --red-glow: rgba(239,68,68,0.2);
+  --orange: #f59e0b;
+  --orange-glow: rgba(245,158,11,0.2);
+  --purple: #8b5cf6;
+  --purple-glow: rgba(139,92,246,0.2);
+  --yellow: #fde047;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --kakao-yellow: #FEE500;
+  --kakao-brown: #3C1E1E;
+  --sidebar-width: 240px;
+  --topbar-height: 56px;
+  --tabbar-height: 40px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Sans KR', 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg-darkest);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.mono { font-family: 'JetBrains Mono', monospace; }
+.heading { font-family: 'Raleway', 'Plus Jakarta Sans', 'Noto Sans KR', sans-serif; }
+
+/* ===== Liquid Glass Iridescent Effects ===== */
+@keyframes iridescent {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* Ambient background glow orbs */
+body::before {
+  content: ''; position: fixed; top: -20%; left: -10%;
+  width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%);
+  pointer-events: none; z-index: 0; animation: glow-pulse 8s ease infinite;
+}
+body::after {
+  content: ''; position: fixed; bottom: -10%; right: -10%;
+  width: 500px; height: 500px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(139,92,246,0.06) 0%, transparent 70%);
+  pointer-events: none; z-index: 0; animation: glow-pulse 10s ease infinite 2s;
+}
+
+/* Iridescent border on hover */
+.glass-iridescent {
+  position: relative; overflow: hidden;
+}
+.glass-iridescent::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(135deg,
+    rgba(255,100,100,0.04), rgba(255,200,100,0.04), rgba(100,255,150,0.04),
+    rgba(100,200,255,0.04), rgba(150,100,255,0.04), rgba(255,100,200,0.04));
+  background-size: 400% 400%;
+  opacity: 0; transition: opacity 0.4s; pointer-events: none;
+  animation: iridescent 6s ease infinite;
+}
+.glass-iridescent:hover::after { opacity: 1; }
+
+/* ===== Topbar ===== */
+.topbar {
+  position: fixed; top:0; left:0; right:0; height: var(--topbar-height);
+  background: rgba(10,14,26,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; z-index: 1000;
+}
+.topbar-logo {
+  font-family: 'Raleway', 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800; font-size: 20px; letter-spacing: -0.5px;
+  display: flex; align-items: center; gap: 2px; cursor: pointer;
+  background: linear-gradient(135deg, #e2e8f0, #3b82f6, #8b5cf6, #e2e8f0);
+  background-size: 300% 100%;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: iridescent 8s ease infinite;
+}
+.topbar-logo .dot { -webkit-text-fill-color: var(--blue); }
+.topbar-nav { display: flex; gap: 4px; }
+.topbar-nav button {
+  background: none; border: none; color: var(--text-secondary);
+  padding: 8px 16px; border-radius: 8px; cursor: pointer;
+  font-size: 14px; font-family: inherit; transition: all 0.2s;
+}
+.topbar-nav button:hover { color: var(--text-primary); background: var(--glass-bg-hover); }
+.topbar-nav button.active { color: var(--text-primary); background: var(--glass-bg-hover); }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.topbar-login-btn {
+  background: var(--blue); color: #fff; border: none; padding: 7px 18px;
+  border-radius: 8px; font-size: 13px; cursor: pointer; font-family: inherit;
+  font-weight: 500; transition: all 0.2s;
+}
+.topbar-login-btn:hover { background: #2563eb; box-shadow: 0 0 20px var(--blue-glow); }
+.topbar-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), var(--purple), #ec4899);
+  background-size: 200% 200%;
+  animation: iridescent 4s ease infinite;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 2px 12px rgba(139,92,246,0.3);
+  transition: box-shadow 0.3s;
+}
+.topbar-avatar:hover { box-shadow: 0 4px 20px rgba(139,92,246,0.5); }
+
+/* ===== Tab bar ===== */
+.tabbar {
+  position: fixed; top: var(--topbar-height); left: 0; right: 0;
+  height: var(--tabbar-height); background: rgba(17,24,39,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--glass-border);
+  display: flex; align-items: center; gap: 2px;
+  padding: 0 16px; z-index: 999; overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabbar::-webkit-scrollbar { display: none; }
+.tabbar button {
+  background: none; border: none; color: var(--text-muted);
+  padding: 4px 10px; border-radius: 6px; cursor: pointer;
+  font-size: 11px; font-family: inherit; white-space: nowrap;
+  transition: all 0.2s; flex-shrink: 0;
+}
+.tabbar button:hover { color: var(--text-secondary); background: var(--glass-bg); }
+.tabbar button.active {
+  color: var(--blue); background: rgba(59,130,246,0.1);
+  font-weight: 500;
+}
+
+/* ===== Layout ===== */
+.main-area {
+  padding-top: calc(var(--topbar-height) + var(--tabbar-height));
+  min-height: 100vh;
+}
+.screen { display: none; animation: fadeIn 0.3s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Layout with sidebar */
+.layout-sidebar {
+  display: flex; min-height: calc(100vh - var(--topbar-height) - var(--tabbar-height));
+}
+.sidebar {
+  width: var(--sidebar-width); flex-shrink: 0;
+  background: rgba(17,24,39,0.6);
+  backdrop-filter: blur(16px);
+  border-right: 1px solid var(--glass-border);
+  padding: 20px 12px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: sticky; top: calc(var(--topbar-height) + var(--tabbar-height));
+  height: calc(100vh - var(--topbar-height) - var(--tabbar-height));
+  overflow-y: auto;
+}
+.sidebar-section { margin-bottom: 24px; }
+.sidebar-label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--text-muted); padding: 0 12px; margin-bottom: 8px;
+}
+.sidebar-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 8px; cursor: pointer;
+  color: var(--text-secondary); font-size: 13px;
+  transition: all 0.2s; margin-bottom: 2px;
+}
+.sidebar-item:hover { background: var(--glass-bg-hover); color: var(--text-primary); }
+.sidebar-item.active { background: rgba(59,130,246,0.12); color: var(--blue); }
+.sidebar-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+.sidebar-user {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px; border-top: 1px solid var(--glass-border);
+  margin-top: auto;
+}
+.sidebar-user-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), var(--purple), #ec4899);
+  background-size: 200% 200%;
+  animation: iridescent 4s ease infinite;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 600;
+  box-shadow: 0 2px 12px rgba(139,92,246,0.25);
+}
+.sidebar-user-info { flex: 1; }
+.sidebar-user-name { font-size: 13px; font-weight: 500; }
+.sidebar-user-type { font-size: 11px; color: var(--text-muted); }
+
+.content { flex: 1; padding: 28px 32px; max-width: calc(100% - var(--sidebar-width)); }
+
+/* Layout centered (auth screens) */
+.layout-center {
+  display: flex; align-items: center; justify-content: center;
+  min-height: calc(100vh - var(--topbar-height) - var(--tabbar-height));
+  padding: 40px 20px;
+}
+
+/* Layout full (public screens) */
+.layout-full { padding: 28px 32px; max-width: 1200px; margin: 0 auto; }
+
+/* ===== Glass Card ===== */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  transition: all 0.3s;
+}
+.glass:hover {
+  border-color: var(--glass-border-hover);
+  box-shadow: 0 4px 20px rgba(59,130,246,0.04), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.glass-strong {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* ===== Stat Cards ===== */
+.stat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  padding: 20px; border-radius: 16px;
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px); transition: all 0.3s;
+}
+.stat-card:hover {
+  border-color: var(--glass-border-hover); transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(59,130,246,0.08), 0 0 0 1px rgba(255,255,255,0.06);
+}
+.stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+.stat-value { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; }
+.stat-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+/* ===== Tables ===== */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  text-align: left; padding: 10px 14px; font-size: 11px;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--glass-border); font-weight: 500;
+}
+.data-table td {
+  padding: 12px 14px; font-size: 13px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.data-table tr { transition: background 0.2s; }
+.data-table tbody tr:hover { background: var(--glass-bg-hover); }
+.data-table .mono { font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+
+/* ===== Badges ===== */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500;
+}
+.badge-green { background: rgba(16,185,129,0.12); color: var(--green); }
+.badge-red { background: rgba(239,68,68,0.12); color: var(--red); }
+.badge-blue { background: rgba(59,130,246,0.12); color: var(--blue); }
+.badge-orange { background: rgba(245,158,11,0.12); color: var(--orange); }
+.badge-purple { background: rgba(139,92,246,0.12); color: var(--purple); }
+.badge-yellow { background: rgba(253,224,71,0.12); color: var(--yellow); }
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 22px; border-radius: 10px; font-size: 14px;
+  font-family: inherit; font-weight: 500; cursor: pointer;
+  border: none; transition: all 0.25s;
+}
+.btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; box-shadow: 0 2px 12px rgba(59,130,246,0.2); }
+.btn-primary:hover { background: linear-gradient(135deg, #60a5fa, #3b82f6); box-shadow: 0 4px 30px rgba(59,130,246,0.35); transform: translateY(-1px); }
+.btn-secondary { background: var(--glass-bg); color: var(--text-secondary); border: 1px solid var(--glass-border); }
+.btn-secondary:hover { background: var(--glass-bg-hover); color: var(--text-primary); border-color: var(--glass-border-hover); }
+.btn-danger { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+.btn-danger:hover { background: rgba(239,68,68,0.25); }
+.btn-kakao { background: linear-gradient(135deg, #FEE500, #f5d800); color: var(--kakao-brown); font-weight: 700; padding: 14px 32px; font-size: 15px; border-radius: 14px; box-shadow: 0 2px 16px rgba(254,229,0,0.15); }
+.btn-kakao:hover { background: linear-gradient(135deg, #fff44f, #FEE500); box-shadow: 0 6px 36px rgba(254,229,0,0.3); transform: translateY(-1px); }
+.btn-sm { padding: 6px 14px; font-size: 12px; border-radius: 8px; }
+.btn-icon { padding: 8px; border-radius: 8px; }
+
+/* ===== Inputs ===== */
+.input-group { margin-bottom: 16px; }
+.input-group label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+.input-field {
+  width: 100%; padding: 11px 14px; border-radius: 10px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border);
+  color: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-size: 13px;
+  transition: all 0.2s; outline: none;
+}
+.input-field:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+.input-field::placeholder { color: var(--text-muted); }
+
+/* ===== Banners ===== */
+.banner {
+  padding: 12px 18px; border-radius: 12px; font-size: 13px;
+  display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+}
+.banner-blue { background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); color: var(--blue); }
+.banner-green { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); color: var(--green); }
+.banner-red { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); color: var(--red); }
+.banner-orange { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); color: var(--orange); }
+.banner-yellow { background: rgba(253,224,71,0.1); border: 1px solid rgba(253,224,71,0.15); color: #fbbf24; }
+
+/* ===== Progress ===== */
+.progress-bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.06); overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+.progress-fill-blue { background: linear-gradient(90deg, var(--blue), #60a5fa); }
+.progress-fill-orange { background: linear-gradient(90deg, var(--orange), #fbbf24); }
+
+/* ===== Spinner ===== */
+.spinner {
+  width: 40px; height: 40px; border: 3px solid var(--glass-border);
+  border-top-color: var(--blue); border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== Modals ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 2000; animation: fadeIn 0.2s ease;
+}
+.modal-card {
+  background: var(--bg-card); border: 1px solid var(--glass-border);
+  border-radius: 20px; padding: 32px; max-width: 440px; width: 90%;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+}
+.modal-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.modal-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.6; }
+
+/* ===== Step dots ===== */
+.step-dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 28px; }
+.step-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--glass-border); transition: all 0.3s; }
+.step-dot.active { background: var(--blue); width: 24px; border-radius: 4px; }
+.step-dot.done { background: var(--green); }
+
+/* ===== AI Card ===== */
+.ai-card {
+  background: linear-gradient(135deg, rgba(139,92,246,0.08), rgba(59,130,246,0.06));
+  border: 1px solid rgba(139,92,246,0.15);
+  border-radius: 16px; padding: 20px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 4px 20px rgba(139,92,246,0.06);
+  position: relative; overflow: hidden;
+}
+.ai-card::before {
+  content: ''; position: absolute; top: -30%; right: -20%;
+  width: 200px; height: 200px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(139,92,246,0.08) 0%, transparent 70%);
+  pointer-events: none; animation: glow-pulse 6s ease infinite;
+}
+.ai-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.ai-icon {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--purple), var(--blue));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.ai-card-title { font-size: 13px; font-weight: 600; color: var(--purple); }
+.ai-card-body { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+
+/* ===== Exchange icons ===== */
+.exchange-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.exchange-upbit { background: rgba(59,130,246,0.15); color: var(--blue); }
+.exchange-binance { background: rgba(245,158,11,0.15); color: var(--orange); }
+.exchange-bybit { background: rgba(245,158,11,0.15); color: #f97316; }
+.exchange-korbit { background: rgba(59,130,246,0.15); color: #6366f1; }
+
+/* ===== Chart placeholder ===== */
+.chart-placeholder {
+  background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.08);
+  border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); font-size: 13px; min-height: 200px;
+}
+
+/* ===== Selectable card ===== */
+.selectable-card {
+  padding: 16px; border-radius: 14px;
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  cursor: pointer; transition: all 0.25s;
+  display: flex; align-items: center; gap: 14px;
+}
+.selectable-card:hover { border-color: var(--glass-border-hover); background: var(--glass-bg-hover); }
+.selectable-card.selected { border-color: var(--blue); background: rgba(59,130,246,0.06); box-shadow: 0 0 0 1px var(--blue); }
+
+/* ===== Misc ===== */
+.divider { height: 1px; background: var(--glass-border); margin: 20px 0; }
+.text-green { color: var(--green); }
+.text-red { color: var(--red); }
+.text-blue { color: var(--blue); }
+.text-orange { color: var(--orange); }
+.text-purple { color: var(--purple); }
+.text-muted { color: var(--text-muted); }
+.text-secondary { color: var(--text-secondary); }
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.gap-4 { gap: 4px; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+.gap-20 { gap: 20px; }
+.gap-24 { gap: 24px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-20 { margin-bottom: 20px; }
+.mb-24 { margin-bottom: 24px; }
+.mb-32 { margin-bottom: 32px; }
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.w-full { width: 100%; }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.font-mono { font-family: 'JetBrains Mono', monospace; }
+.section-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; font-family: 'Raleway', 'Plus Jakarta Sans', sans-serif; }
+.section-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.6; }
+
+/* Gradient border helper */
+.gradient-border {
+  position: relative;
+}
+.gradient-border::before {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255,100,100,0.2), rgba(255,200,100,0.2), rgba(100,255,150,0.2), rgba(100,200,255,0.2), rgba(150,100,255,0.2));
+  background-size: 400% 400%;
+  animation: iridescent 6s ease infinite;
+  z-index: -1; opacity: 0; transition: opacity 0.4s;
+}
+.gradient-border:hover::before { opacity: 1; }
+
+/* Kimchi premium highlight */
+.kimchi-banner {
+  background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(139,92,246,0.06), rgba(245,158,11,0.04));
+  border: 1px solid rgba(59,130,246,0.12);
+  border-radius: 20px; padding: 22px 28px; margin-bottom: 24px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 4px 24px rgba(59,130,246,0.06);
+  position: relative; overflow: hidden;
+}
+.kimchi-banner::after {
+  content: ''; position: absolute; top: 0; right: 0;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(245,158,11,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Coin avatar */
+.coin-icon {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 12px; font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.coin-btc { background: linear-gradient(135deg, #f7931a, #f5a623); color: #fff; box-shadow: 0 2px 10px rgba(247,147,26,0.3); }
+.coin-eth { background: linear-gradient(135deg, #627eea, #8c9eff); color: #fff; box-shadow: 0 2px 10px rgba(98,126,234,0.3); }
+.coin-xrp { background: linear-gradient(135deg, #00aae4, #23e5db); color: #fff; box-shadow: 0 2px 10px rgba(0,170,228,0.3); }
+.coin-sol { background: linear-gradient(135deg, #9945ff, #14f195); color: #fff; box-shadow: 0 2px 10px rgba(153,69,255,0.3); }
+
+/* Auth card styling */
+.auth-card {
+  max-width: 420px; width: 100%; padding: 48px 40px;
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(30px) saturate(1.4);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 28px;
+  text-align: center;
+  box-shadow: 0 32px 100px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    0 0 60px rgba(59,130,246,0.05);
+  position: relative;
+  overflow: hidden;
+}
+.auth-card::before {
+  content: ''; position: absolute; top: -50%; left: -50%;
+  width: 200%; height: 200%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(59,130,246,0.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* Risk score ring */
+.risk-ring {
+  width: 140px; height: 140px; position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.risk-ring svg { position: absolute; top: 0; left: 0; }
+.risk-ring .value { font-family: 'JetBrains Mono', monospace; font-size: 36px; font-weight: 700; }
+.risk-ring .label { font-size: 12px; color: var(--text-muted); }
+
+/* Pricing card */
+.pricing-card {
+  padding: 24px; border-radius: 16px;
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  text-align: center; transition: all 0.3s; flex: 1;
+}
+.pricing-card:hover { border-color: var(--glass-border-hover); transform: translateY(-2px); }
+.pricing-card.current { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+
+/* Two-col layout */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+/* Sync row */
+.sync-row { background: rgba(59,130,246,0.06); }
+.sync-row td { position: relative; }
+
+/* Method selector */
+.method-selector { display: flex; gap: 8px; margin-bottom: 24px; }
+.method-btn {
+  padding: 8px 20px; border-radius: 10px;
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  color: var(--text-secondary); font-size: 13px; cursor: pointer;
+  font-family: inherit; transition: all 0.2s;
+}
+.method-btn:hover { border-color: var(--glass-border-hover); }
+.method-btn.active { background: rgba(59,130,246,0.1); border-color: var(--blue); color: var(--blue); }
+
+/* Connected exchange card */
+.exchange-card {
+  display: flex; align-items: center; gap: 16px;
+  padding: 18px 20px; border-radius: 14px;
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  transition: all 0.2s; margin-bottom: 10px;
+}
+.exchange-card:hover { border-color: var(--glass-border-hover); }
+
+/* Copy button */
+.copy-btn {
+  padding: 6px 12px; border-radius: 6px;
+  background: rgba(255,255,255,0.06); border: 1px solid var(--glass-border);
+  color: var(--text-secondary); font-size: 12px; cursor: pointer;
+  font-family: inherit; transition: all 0.2s;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+
+/* Stale overlay */
+.stale-content { opacity: 0.6; }
+
+/* Donut chart */
+.donut-container { display: flex; align-items: center; justify-content: center; gap: 32px; }
+.donut-legend { display: flex; flex-direction: column; gap: 8px; }
+.donut-legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.donut-legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ===== TOPBAR ===== -->
+<div class="topbar">
+  <div class="topbar-logo" onclick="showScreen('market')">
+    Crypto<span class="dot">.</span>Folio
+  </div>
+  <div class="topbar-nav" id="topNav">
+    <button onclick="showScreen('market')" data-nav="public">시세</button>
+    <button onclick="showScreen('dashboard')" data-nav="dashboard">대시보드</button>
+  </div>
+  <div class="topbar-right" id="topRight">
+    <button class="topbar-login-btn" onclick="showScreen('login')" id="topLoginBtn">로그인</button>
+    <div class="topbar-avatar" id="topAvatar" style="display:none" onclick="showScreen('settings')">김</div>
+  </div>
+</div>
+
+<!-- ===== TAB BAR ===== -->
+<div class="tabbar" id="tabBar"></div>
+
+<!-- ===== MAIN AREA ===== -->
+<div class="main-area">
+
+<!-- ==================== SCREEN 1: Market ==================== -->
+<div class="screen" id="screen-market">
+  <div class="layout-full">
+    <div class="kimchi-banner mb-24">
+      <div class="flex justify-between items-center mb-12">
+        <div>
+          <div class="flex items-center gap-8 mb-4">
+            <span style="font-size:16px; font-weight:700">김치 프리미엄</span>
+            <span class="badge badge-blue">실시간</span>
+          </div>
+          <div class="text-secondary" style="font-size:13px">한국 거래소와 글로벌 거래소 간의 가격 차이</div>
+        </div>
+      </div>
+      <div class="flex gap-24" style="margin-top:12px">
+        <div>
+          <div style="font-size:12px; color:var(--text-muted)">BTC 김프</div>
+          <div class="mono text-green" style="font-size:18px; font-weight:600">+3.8%</div>
+        </div>
+        <div>
+          <div style="font-size:12px; color:var(--text-muted)">ETH 김프</div>
+          <div class="mono text-green" style="font-size:18px; font-weight:600">+2.1%</div>
+        </div>
+        <div>
+          <div style="font-size:12px; color:var(--text-muted)">평균 김프</div>
+          <div class="mono text-blue" style="font-size:18px; font-weight:600">+3.1%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass" style="border-radius:16px; overflow:hidden; margin-bottom:24px">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th><th>코인</th><th>업비트 (KRW)</th><th>바이낸스 (USD)</th><th>24h</th><th>김프</th><th>거래량 (24h)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-muted">1</td>
+            <td><div class="flex items-center gap-8"><div class="coin-icon coin-btc">B</div><div><div style="font-weight:600">Bitcoin</div><div class="text-muted" style="font-size:11px">BTC</div></div></div></td>
+            <td class="mono">72,450,000</td>
+            <td class="mono">$52,180</td>
+            <td class="mono text-green">+3.21%</td>
+            <td class="mono text-green">+3.8%</td>
+            <td class="mono text-secondary">₩2.1T</td>
+          </tr>
+          <tr>
+            <td class="text-muted">2</td>
+            <td><div class="flex items-center gap-8"><div class="coin-icon coin-eth">E</div><div><div style="font-weight:600">Ethereum</div><div class="text-muted" style="font-size:11px">ETH</div></div></div></td>
+            <td class="mono">4,320,000</td>
+            <td class="mono">$3,150</td>
+            <td class="mono text-green">+1.87%</td>
+            <td class="mono text-green">+2.1%</td>
+            <td class="mono text-secondary">₩980B</td>
+          </tr>
+          <tr>
+            <td class="text-muted">3</td>
+            <td><div class="flex items-center gap-8"><div class="coin-icon coin-xrp">X</div><div><div style="font-weight:600">XRP</div><div class="text-muted" style="font-size:11px">XRP</div></div></div></td>
+            <td class="mono">850</td>
+            <td class="mono">$0.612</td>
+            <td class="mono text-red">-0.43%</td>
+            <td class="mono text-green">+2.8%</td>
+            <td class="mono text-secondary">₩320B</td>
+          </tr>
+          <tr>
+            <td class="text-muted">4</td>
+            <td><div class="flex items-center gap-8"><div class="coin-icon coin-sol">S</div><div><div style="font-weight:600">Solana</div><div class="text-muted" style="font-size:11px">SOL</div></div></div></td>
+            <td class="mono">156,000</td>
+            <td class="mono">$112.40</td>
+            <td class="mono text-green">+5.12%</td>
+            <td class="mono text-green">+3.2%</td>
+            <td class="mono text-secondary">₩580B</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="glass text-center" style="padding:24px; border-radius:14px">
+      <div style="font-size:14px; color:var(--text-secondary); margin-bottom:12px">포트폴리오 리스크 분석과 세금 시뮬레이션을 시작하세요</div>
+      <button class="btn btn-primary" onclick="showScreen('login')">로그인하고 내 포트폴리오 분석하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 2: Coin Detail ==================== -->
+<div class="screen" id="screen-coin-detail">
+  <div class="layout-full">
+    <div class="flex items-center gap-8 mb-20" style="cursor:pointer" onclick="showScreen('market')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 12L6 8l4-4"/></svg>
+      <span class="text-secondary" style="font-size:13px">시세로 돌아가기</span>
+    </div>
+
+    <div class="flex items-center gap-16 mb-24">
+      <div class="coin-icon coin-btc" style="width:48px;height:48px;font-size:18px">B</div>
+      <div>
+        <div class="heading" style="font-size:24px; font-weight:800">Bitcoin <span class="text-muted" style="font-size:16px; font-weight:400">BTC</span></div>
+        <div class="flex items-center gap-12 mt-8">
+          <span class="mono" style="font-size:28px; font-weight:700">₩72,450,000</span>
+          <span class="badge badge-green" style="font-size:13px">+3.21%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-grid" style="grid-template-columns: repeat(3,1fr); margin-bottom:24px">
+      <div class="stat-card">
+        <div class="stat-label">업비트 (KRW)</div>
+        <div class="stat-value" style="font-size:18px">₩72,450,000</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">바이낸스 (USDT)</div>
+        <div class="stat-value" style="font-size:18px">$52,180.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">바이빗 (USDT)</div>
+        <div class="stat-value" style="font-size:18px">$52,165.50</div>
+      </div>
+    </div>
+
+    <div class="glass mb-24" style="padding:24px; border-radius:16px">
+      <div class="section-title">가격 차트</div>
+      <div class="chart-placeholder" style="height:280px">
+        <div class="flex flex-col items-center gap-8">
+          <svg width="32" height="32" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><path d="M4 24l8-10 6 4 10-14"/><circle cx="12" cy="14" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+          <span>차트 영역</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass text-center" style="padding:24px; border-radius:14px">
+      <div style="font-size:14px; color:var(--text-secondary); margin-bottom:12px">이 코인을 포트폴리오에 추가하고 세금을 시뮬레이션하세요</div>
+      <button class="btn btn-primary" onclick="showScreen('login')">로그인하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 3: Login ==================== -->
+<div class="screen" id="screen-login">
+  <div class="layout-center">
+    <div class="auth-card">
+      <div class="topbar-logo justify-center" style="font-size:28px; margin-bottom:8px; display:flex">
+        Crypto<span class="dot">.</span>Folio
+      </div>
+      <p style="color:var(--text-secondary); font-size:14px; margin-bottom:40px; line-height:1.6">포트폴리오 리스크 진단 &amp; 세금 시뮬레이션</p>
+      <button class="btn btn-kakao w-full" onclick="showScreen('callback')">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10 3C5.58 3 2 5.95 2 9.5c0 2.28 1.5 4.28 3.77 5.44l-.97 3.56c-.08.29.24.52.49.35L9.1 16.1c.3.02.6.04.9.04 4.42 0 8-2.95 8-6.5S14.42 3 10 3z"/></svg>
+        카카오 계정으로 시작하기
+      </button>
+      <p style="color:var(--text-muted); font-size:11px; margin-top:20px">로그인 시 서비스 이용약관에 동의합니다.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 4: Callback ==================== -->
+<div class="screen" id="screen-callback">
+  <div class="layout-center">
+    <div class="auth-card">
+      <div class="spinner" style="margin:0 auto 24px"></div>
+      <div style="font-size:18px; font-weight:700; margin-bottom:8px">로그인 처리 중</div>
+      <p style="color:var(--text-secondary); font-size:14px; margin-bottom:32px">카카오 계정 확인 중...</p>
+      <div class="flex gap-12 justify-center">
+        <button class="btn btn-primary" onclick="showScreen('onboarding')">신규 사용자 &rarr;</button>
+        <button class="btn btn-secondary" onclick="showScreen('dashboard')">기존 사용자 &rarr; 대시보드</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 5: Onboarding ==================== -->
+<div class="screen" id="screen-onboarding">
+  <div class="layout-center">
+    <div class="auth-card">
+      <div style="font-size:40px; margin-bottom:16px">&#128075;</div>
+      <div style="font-size:22px; font-weight:700; margin-bottom:8px">환영합니다!</div>
+      <p style="color:var(--text-secondary); font-size:14px; margin-bottom:36px; line-height:1.7">거래소 API Key를 등록하면<br>자산을 자동으로 불러와요</p>
+      <div class="flex flex-col gap-12">
+        <button class="btn btn-primary w-full" onclick="showScreen('exchange-select')">거래소 연동하기</button>
+        <button class="btn btn-secondary w-full" onclick="showScreen('dashboard-empty')">나중에 하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 6: Exchange Select ==================== -->
+<div class="screen" id="screen-exchange-select">
+  <div class="layout-center">
+    <div class="auth-card" style="max-width:480px; text-align:left">
+      <div class="step-dots">
+        <div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div>
+      </div>
+      <div class="text-center mb-24">
+        <div style="font-size:18px; font-weight:700; margin-bottom:4px">연동할 거래소를 선택하세요</div>
+        <div class="text-secondary" style="font-size:13px">여러 거래소를 동시에 관리할 수 있습니다</div>
+      </div>
+      <div class="flex flex-col gap-12">
+        <div class="selectable-card selected">
+          <div class="exchange-icon exchange-upbit">U</div>
+          <div style="flex:1"><div style="font-weight:600">업비트</div><div class="text-muted" style="font-size:12px">국내 최대 거래소 · KRW 마켓</div></div>
+          <svg width="20" height="20" fill="var(--blue)"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="5"/></svg>
+        </div>
+        <div class="selectable-card">
+          <div class="exchange-icon exchange-binance">B</div>
+          <div style="flex:1"><div style="font-weight:600">바이낸스</div><div class="text-muted" style="font-size:12px">글로벌 최대 거래소 · USDT 마켓</div></div>
+          <svg width="20" height="20" fill="none" stroke="var(--text-muted)" stroke-width="2"><circle cx="10" cy="10" r="8"/></svg>
+        </div>
+        <div class="selectable-card">
+          <div class="exchange-icon exchange-bybit">BY</div>
+          <div style="flex:1"><div style="font-weight:600">바이빗</div><div class="text-muted" style="font-size:12px">파생상품 전문 · USDT 마켓</div></div>
+          <svg width="20" height="20" fill="none" stroke="var(--text-muted)" stroke-width="2"><circle cx="10" cy="10" r="8"/></svg>
+        </div>
+        <div class="selectable-card">
+          <div class="exchange-icon exchange-korbit">K</div>
+          <div style="flex:1"><div style="font-weight:600">코빗</div><div class="text-muted" style="font-size:12px">국내 거래소 · KRW 마켓</div></div>
+          <svg width="20" height="20" fill="none" stroke="var(--text-muted)" stroke-width="2"><circle cx="10" cy="10" r="8"/></svg>
+        </div>
+      </div>
+      <button class="btn btn-primary w-full mt-24" onclick="showScreen('ip-guide')">다음</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 7: IP Guide ==================== -->
+<div class="screen" id="screen-ip-guide">
+  <div class="layout-center">
+    <div class="auth-card" style="max-width:480px; text-align:left">
+      <div class="step-dots">
+        <div class="step-dot done"></div><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div>
+      </div>
+      <div class="text-center mb-24">
+        <div style="font-size:18px; font-weight:700; margin-bottom:4px">서버 IP를 거래소에 등록하세요</div>
+        <div class="text-secondary" style="font-size:13px">API Key 발급 시 아래 IP를 허용 목록에 추가하세요</div>
+      </div>
+
+      <div class="glass" style="padding:16px; border-radius:12px; margin-bottom:20px">
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px">CryptoFolio 서버 IP</div>
+        <div class="flex items-center justify-between">
+          <span class="mono" style="font-size:15px; font-weight:600; letter-spacing:1px">43.201.xx.xxx</span>
+          <button class="copy-btn">복사</button>
+        </div>
+      </div>
+
+      <div class="glass" style="padding:16px; border-radius:12px; margin-bottom:24px">
+        <div style="font-weight:600; font-size:14px; margin-bottom:12px; display:flex; align-items:center; gap:8px">
+          <div class="exchange-icon exchange-upbit" style="width:24px;height:24px;font-size:11px">U</div>
+          업비트 등록 방법
+        </div>
+        <ol style="font-size:13px; color:var(--text-secondary); line-height:2; padding-left:18px">
+          <li>업비트 &rarr; 마이페이지 &rarr; Open API 관리</li>
+          <li>API Key 발급 &rarr; 허용 IP에 위 주소 입력</li>
+          <li>자산 조회 권한 체크 (주문/출금 권한은 불필요)</li>
+        </ol>
+      </div>
+
+      <div class="flex gap-12">
+        <button class="btn btn-secondary" onclick="showScreen('exchange-select')" style="flex:1">이전</button>
+        <button class="btn btn-primary" onclick="showScreen('key-input')" style="flex:2">다음</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 8: Key Input ==================== -->
+<div class="screen" id="screen-key-input">
+  <div class="layout-center">
+    <div class="auth-card" style="max-width:480px; text-align:left">
+      <div class="step-dots">
+        <div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot active"></div><div class="step-dot"></div>
+      </div>
+      <div class="text-center mb-24">
+        <div class="flex items-center justify-center gap-8 mb-8">
+          <div class="exchange-icon exchange-upbit">U</div>
+        </div>
+        <div style="font-size:18px; font-weight:700; margin-bottom:4px">업비트 API Key 입력</div>
+      </div>
+
+      <div class="input-group">
+        <label>Access Key</label>
+        <input class="input-field" type="text" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+      </div>
+      <div class="input-group">
+        <label>Secret Key</label>
+        <input class="input-field" type="password" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+      </div>
+
+      <div class="flex items-center gap-8 mb-24" style="font-size:12px; color:var(--text-muted)">
+        <svg width="14" height="14" fill="none" stroke="var(--green)" stroke-width="2"><rect x="3" y="6" width="8" height="6" rx="1"/><path d="M5 6V4a2 2 0 014 0v2"/></svg>
+        AES-256 암호화 저장 &middot; 읽기 전용 권한만 사용
+      </div>
+
+      <div class="flex gap-12">
+        <button class="btn btn-secondary" onclick="showScreen('ip-guide')" style="flex:1">이전</button>
+        <button class="btn btn-primary" onclick="showScreen('verify')" style="flex:2">연결 확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 9: Verify ==================== -->
+<div class="screen" id="screen-verify">
+  <div class="layout-center">
+    <div class="auth-card" style="max-width:480px; text-align:left">
+      <div class="step-dots">
+        <div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot active"></div>
+      </div>
+
+      <!-- Success state -->
+      <div class="text-center mb-24">
+        <div style="width:64px;height:64px;border-radius:50%;background:rgba(16,185,129,0.12);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:28px">&#10004;</div>
+        <div style="font-size:20px; font-weight:700; color:var(--green); margin-bottom:4px">연결 성공</div>
+        <div class="text-secondary" style="font-size:13px">업비트 API가 정상적으로 연결되었습니다</div>
+      </div>
+
+      <div class="glass" style="padding:18px; border-radius:14px; margin-bottom:20px">
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px">보유 자산 미리보기</div>
+        <div class="flex justify-between items-center mb-8">
+          <div class="flex items-center gap-8"><div class="coin-icon coin-btc" style="width:24px;height:24px;font-size:10px">B</div><span style="font-size:13px">BTC</span></div>
+          <span class="mono" style="font-size:13px">0.3000</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-8"><div class="coin-icon coin-eth" style="width:24px;height:24px;font-size:10px">E</div><span style="font-size:13px">ETH</span></div>
+          <span class="mono" style="font-size:13px">3.0000</span>
+        </div>
+      </div>
+
+      <!-- Failure state example -->
+      <div class="glass" style="padding:18px; border-radius:14px; margin-bottom:24px; border-color:rgba(239,68,68,0.2)">
+        <div class="flex items-center gap-8 mb-8">
+          <div style="width:28px;height:28px;border-radius:50%;background:rgba(239,68,68,0.12);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--red)">&#10006;</div>
+          <div>
+            <div style="font-size:13px; font-weight:600; color:var(--red)">연결 실패 예시</div>
+            <div class="text-muted" style="font-size:11px">IP 주소가 허용 목록에 없습니다</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="showScreen('ip-guide')">IP 등록 가이드 다시 보기</button>
+      </div>
+
+      <button class="btn btn-primary w-full" onclick="showScreen('collect-select')">다음</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 10: Collect Select ==================== -->
+<div class="screen" id="screen-collect-select">
+  <div class="layout-center">
+    <div class="auth-card" style="max-width:520px; text-align:left">
+      <div class="text-center mb-24">
+        <div style="font-size:20px; font-weight:700; margin-bottom:4px">거래 내역 수집</div>
+        <div class="text-secondary" style="font-size:13px">정확한 세금 계산을 위해 거래 내역을 수집합니다</div>
+      </div>
+
+      <div class="flex flex-col gap-12 mb-24">
+        <div class="exchange-card">
+          <div class="exchange-icon exchange-upbit">U</div>
+          <div style="flex:1">
+            <div style="font-weight:600; font-size:14px">업비트</div>
+            <div class="text-green" style="font-size:12px">수집 불필요 (API 실시간 조회)</div>
+          </div>
+          <span class="badge badge-green">완료</span>
+        </div>
+        <div class="exchange-card">
+          <div class="exchange-icon exchange-binance">B</div>
+          <div style="flex:1">
+            <div style="font-weight:600; font-size:14px">바이낸스</div>
+            <div class="text-orange" style="font-size:12px">과거 거래 내역 수집 권장</div>
+          </div>
+          <button class="btn btn-primary btn-sm">수집 시작</button>
+        </div>
+        <div class="exchange-card">
+          <div class="exchange-icon exchange-bybit">BY</div>
+          <div style="flex:1">
+            <div style="font-weight:600; font-size:14px">바이빗</div>
+            <div class="text-orange" style="font-size:12px">과거 거래 내역 수집 권장</div>
+          </div>
+          <button class="btn btn-primary btn-sm">수집 시작</button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary w-full" onclick="showScreen('dashboard')">대시보드로 &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 11: Dashboard Normal ==================== -->
+<div class="screen" id="screen-dashboard">
+  <div class="layout-sidebar">
+    <nav class="sidebar">
+      <div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">메인</div>
+          <div class="sidebar-item active" onclick="showScreen('dashboard')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            대시보드
+          </div>
+          <div class="sidebar-item" onclick="showScreen('exchange-manage')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            거래소 연동
+          </div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">분석</div>
+          <div class="sidebar-item" onclick="showScreen('tax-calc')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 7h6m-6 4h6m-6 4h4M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>
+            세금 계산
+          </div>
+          <div class="sidebar-item" onclick="showScreen('risk')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/></svg>
+            리스크 분석
+          </div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">공개</div>
+          <div class="sidebar-item" onclick="showScreen('market')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16l4-8 4 4 6-10"/></svg>
+            시세 / 김프
+          </div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">설정</div>
+          <div class="sidebar-item" onclick="showScreen('settings')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            설정
+          </div>
+        </div>
+      </div>
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar">김</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name">김다날</div>
+          <div class="sidebar-user-type">kakao</div>
+        </div>
+      </div>
+    </nav>
+    <main class="content">
+      <div class="flex justify-between items-center mb-20">
+        <div>
+          <h1 class="heading" style="font-size:22px; font-weight:800">대시보드</h1>
+          <div class="flex items-center gap-8 mt-8">
+            <span class="badge badge-green">4거래소 동기화 완료</span>
+            <span class="text-muted" style="font-size:11px">마지막 동기화: 2분 전</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">총 평가액</div>
+          <div class="stat-value">₩86.2M</div>
+          <div class="stat-sub text-green">+₩14.2M</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">투자 원금</div>
+          <div class="stat-value">₩72.0M</div>
+          <div class="stat-sub">4개 거래소 합산</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">수익률</div>
+          <div class="stat-value text-green">+19.8%</div>
+          <div class="stat-sub text-green">+₩14.2M</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">예상 세금</div>
+          <div class="stat-value text-orange">₩1.54M</div>
+          <div class="stat-sub">이동평균법 기준</div>
+        </div>
+      </div>
+
+      <div class="two-col mb-24">
+        <div class="glass" style="padding:20px; border-radius:16px">
+          <div class="section-title" style="font-size:15px">자산 추이</div>
+          <div class="chart-placeholder" style="height:200px">
+            <div class="flex flex-col items-center gap-8">
+              <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                <path d="M5 30 L12 18 L20 24 L28 12 L35 16" stroke="var(--blue)" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <path d="M5 30 L12 18 L20 24 L28 12 L35 16 L35 35 L5 35Z" fill="url(#lg1)" opacity="0.15"/>
+                <defs><linearGradient id="lg1" x1="20" y1="12" x2="20" y2="35"><stop stop-color="#3b82f6"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></linearGradient></defs>
+              </svg>
+              <span style="font-size:12px">라인 차트 영역</span>
+            </div>
+          </div>
+        </div>
+        <div class="glass" style="padding:20px; border-radius:16px">
+          <div class="section-title" style="font-size:15px">자산 구성</div>
+          <div class="donut-container">
+            <svg width="140" height="140" viewBox="0 0 140 140">
+              <!-- BTC 35% = 126deg -->
+              <circle cx="70" cy="70" r="54" fill="none" stroke="#f7931a" stroke-width="16" stroke-dasharray="119 220" stroke-dashoffset="0" transform="rotate(-90 70 70)" opacity="0.9"/>
+              <!-- ETH 25% = 90deg -->
+              <circle cx="70" cy="70" r="54" fill="none" stroke="#627eea" stroke-width="16" stroke-dasharray="85 254" stroke-dashoffset="-119" transform="rotate(-90 70 70)" opacity="0.9"/>
+              <!-- XRP 15% = 54deg -->
+              <circle cx="70" cy="70" r="54" fill="none" stroke="#00aae4" stroke-width="16" stroke-dasharray="51 288" stroke-dashoffset="-204" transform="rotate(-90 70 70)" opacity="0.9"/>
+              <!-- SOL 15% = 54deg -->
+              <circle cx="70" cy="70" r="54" fill="none" stroke="#9945ff" stroke-width="16" stroke-dasharray="51 288" stroke-dashoffset="-255" transform="rotate(-90 70 70)" opacity="0.9"/>
+              <!-- Other 10% = 36deg -->
+              <circle cx="70" cy="70" r="54" fill="none" stroke="#64748b" stroke-width="16" stroke-dasharray="34 305" stroke-dashoffset="-306" transform="rotate(-90 70 70)" opacity="0.9"/>
+            </svg>
+            <div class="donut-legend">
+              <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#f7931a"></div><span>BTC <span class="mono text-muted">35%</span></span></div>
+              <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#627eea"></div><span>ETH <span class="mono text-muted">25%</span></span></div>
+              <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#00aae4"></div><span>XRP <span class="mono text-muted">15%</span></span></div>
+              <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#9945ff"></div><span>SOL <span class="mono text-muted">15%</span></span></div>
+              <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#64748b"></div><span>기타 <span class="mono text-muted">10%</span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass mb-24" style="border-radius:16px; overflow:hidden">
+        <div style="padding:16px 20px; border-bottom:1px solid var(--glass-border)">
+          <span style="font-weight:600; font-size:15px">보유 자산</span>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>거래소</th><th>코인</th><th>보유량</th><th>현재가</th><th>평가액</th><th>평균 매수가</th><th>수익률</th><th>출처</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-blue">업비트</span></td>
+              <td><div class="flex items-center gap-8"><div class="coin-icon coin-btc" style="width:24px;height:24px;font-size:9px">B</div>BTC</div></td>
+              <td class="mono">0.3000</td><td class="mono">₩72,450,000</td><td class="mono">₩21,735,000</td><td class="mono">₩65,000,000</td>
+              <td class="mono text-green">+11.5%</td><td><span class="badge badge-green">API</span></td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-blue">업비트</span></td>
+              <td><div class="flex items-center gap-8"><div class="coin-icon coin-eth" style="width:24px;height:24px;font-size:9px">E</div>ETH</div></td>
+              <td class="mono">3.0000</td><td class="mono">₩4,320,000</td><td class="mono">₩12,960,000</td><td class="mono">₩3,800,000</td>
+              <td class="mono text-green">+13.7%</td><td><span class="badge badge-green">API</span></td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-orange">바이낸스</span></td>
+              <td><div class="flex items-center gap-8"><div class="coin-icon coin-btc" style="width:24px;height:24px;font-size:9px">B</div>BTC</div></td>
+              <td class="mono">0.5000</td><td class="mono">$52,180</td><td class="mono">$26,090</td><td class="mono">$42,000</td>
+              <td class="mono text-green">+24.2%</td><td><span class="badge badge-green">API</span></td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-orange">바이낸스</span></td>
+              <td><div class="flex items-center gap-8"><div class="coin-icon coin-sol" style="width:24px;height:24px;font-size:9px">S</div>SOL</div></td>
+              <td class="mono">80.0000</td><td class="mono">$112.40</td><td class="mono">$8,992</td><td class="mono">$95.00</td>
+              <td class="mono text-green">+18.3%</td><td><span class="badge badge-green">API</span></td>
+            </tr>
+            <tr>
+              <td><span class="badge" style="background:rgba(249,115,22,0.12);color:#f97316">바이빗</span></td>
+              <td><div class="flex items-center gap-8"><div class="coin-icon coin-xrp" style="width:24px;height:24px;font-size:9px">X</div>XRP</div></td>
+              <td class="mono">15,000</td><td class="mono">$0.612</td><td class="mono">$9,180</td><td class="mono">$0.520</td>
+              <td class="mono text-green">+17.7%</td><td><span class="badge badge-green">API</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ai-card">
+        <div class="ai-card-header">
+          <div class="ai-icon">&#9733;</div>
+          <div class="ai-card-title">AI 인사이트</div>
+        </div>
+        <div class="ai-card-body">
+          포트폴리오의 BTC 비중이 35%로 가장 높습니다. 최근 김치 프리미엄이 3.8%로 평소(2%)보다 높은 상태이므로, 업비트 보유분을 바이낸스로 이전하면 차익을 실현할 수 있습니다. 다만, 해외 이전 시 세금 신고 의무가 발생하니 세금 시뮬레이션을 먼저 확인하세요.
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 12: Dashboard Syncing ==================== -->
+<div class="screen" id="screen-dashboard-sync">
+  <div class="layout-sidebar">
+    <nav class="sidebar">
+      <div>
+        <div class="sidebar-section"><div class="sidebar-label">메인</div>
+          <div class="sidebar-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>대시보드</div>
+        </div>
+      </div>
+      <div class="sidebar-user"><div class="sidebar-user-avatar">김</div><div class="sidebar-user-info"><div class="sidebar-user-name">김다날</div><div class="sidebar-user-type">kakao</div></div></div>
+    </nav>
+    <main class="content">
+      <h1 class="heading mb-20" style="font-size:22px; font-weight:800">대시보드</h1>
+      <div class="banner banner-blue mb-20">
+        <div class="spinner" style="width:20px;height:20px;border-width:2px"></div>
+        <span>바이낸스 거래 내역 동기화 중... 잠시만 기다려주세요</span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">총 평가액</div><div class="stat-value">₩86.2M</div></div>
+        <div class="stat-card"><div class="stat-label">투자 원금</div><div class="stat-value text-blue" style="font-size:16px">동기화 중...</div></div>
+        <div class="stat-card"><div class="stat-label">수익률</div><div class="stat-value text-blue" style="font-size:16px">동기화 중...</div></div>
+        <div class="stat-card"><div class="stat-label">예상 세금</div><div class="stat-value text-blue" style="font-size:16px">동기화 중...</div></div>
+      </div>
+      <div class="glass mb-24" style="border-radius:16px; overflow:hidden">
+        <table class="data-table">
+          <thead><tr><th>거래소</th><th>코인</th><th>보유량</th><th>현재가</th><th>평가액</th><th>상태</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge badge-blue">업비트</span></td><td>BTC</td><td class="mono">0.3000</td><td class="mono">₩72,450,000</td><td class="mono">₩21,735,000</td><td><span class="badge badge-green">완료</span></td></tr>
+            <tr class="sync-row" style="background:rgba(59,130,246,0.06)">
+              <td><span class="badge badge-orange">바이낸스</span></td><td>BTC</td><td class="mono">0.5000</td><td class="mono">$52,180</td><td class="mono">$26,090</td>
+              <td><div class="flex items-center gap-4"><div class="spinner" style="width:14px;height:14px;border-width:2px"></div><span class="text-blue" style="font-size:12px">동기화 중</span></div></td>
+            </tr>
+            <tr><td><span class="badge badge-blue">업비트</span></td><td>ETH</td><td class="mono">3.0000</td><td class="mono">₩4,320,000</td><td class="mono">₩12,960,000</td><td><span class="badge badge-green">완료</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 13: Dashboard Pre-collect ==================== -->
+<div class="screen" id="screen-dashboard-precollect">
+  <div class="layout-sidebar">
+    <nav class="sidebar">
+      <div><div class="sidebar-section"><div class="sidebar-label">메인</div><div class="sidebar-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>대시보드</div></div></div>
+      <div class="sidebar-user"><div class="sidebar-user-avatar">김</div><div class="sidebar-user-info"><div class="sidebar-user-name">김다날</div><div class="sidebar-user-type">kakao</div></div></div>
+    </nav>
+    <main class="content">
+      <h1 class="heading mb-20" style="font-size:22px; font-weight:800">대시보드</h1>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">총 평가액</div><div class="stat-value">₩86.2M</div></div>
+        <div class="stat-card"><div class="stat-label">투자 원금</div><div class="stat-value text-orange" style="font-size:14px">일부 거래소 미수집</div></div>
+        <div class="stat-card"><div class="stat-label">수익률</div><div class="stat-value text-orange" style="font-size:14px">일부 거래소 미수집</div></div>
+        <div class="stat-card"><div class="stat-label">예상 세금</div><div class="stat-value text-muted">--</div></div>
+      </div>
+      <div class="banner banner-orange mb-24">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="7"/><path d="M9 6v3m0 3h.01"/></svg>
+        <div>
+          <div style="font-weight:600; margin-bottom:2px">거래 내역 수집이 필요합니다</div>
+          <div style="font-size:12px; opacity:0.8">바이낸스, 바이빗의 과거 거래 내역을 수집해야 정확한 원가와 수익률을 계산할 수 있습니다.</div>
+        </div>
+      </div>
+      <div class="flex gap-12 mb-24">
+        <button class="btn btn-primary btn-sm">바이낸스 수집 시작</button>
+        <button class="btn btn-primary btn-sm">바이빗 수집 시작</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 14: Dashboard Parallel Collect ==================== -->
+<div class="screen" id="screen-dashboard-parallel">
+  <div class="layout-sidebar">
+    <nav class="sidebar">
+      <div><div class="sidebar-section"><div class="sidebar-label">메인</div><div class="sidebar-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>대시보드</div></div></div>
+      <div class="sidebar-user"><div class="sidebar-user-avatar">김</div><div class="sidebar-user-info"><div class="sidebar-user-name">김다날</div><div class="sidebar-user-type">kakao</div></div></div>
+    </nav>
+    <main class="content">
+      <h1 class="heading mb-20" style="font-size:22px; font-weight:800">대시보드</h1>
+      <div class="banner banner-blue mb-20">
+        <div class="spinner" style="width:20px;height:20px;border-width:2px"></div>
+        <span>거래 내역을 수집하고 있습니다...</span>
+      </div>
+
+      <div class="glass mb-16" style="padding:20px; border-radius:14px">
+        <div class="flex items-center justify-between mb-8">
+          <div class="flex items-center gap-8"><div class="exchange-icon exchange-binance" style="width:24px;height:24px;font-size:10px">B</div><span style="font-weight:600; font-size:14px">바이낸스</span></div>
+          <span class="mono text-blue" style="font-size:13px">62%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill progress-fill-blue" style="width:62%"></div></div>
+        <div class="text-muted mt-8" style="font-size:11px">2023년 3월 ~ 2024년 1월 처리 중...</div>
+      </div>
+      <div class="glass mb-24" style="padding:20px; border-radius:14px">
+        <div class="flex items-center justify-between mb-8">
+          <div class="flex items-center gap-8"><div class="exchange-icon exchange-bybit" style="width:24px;height:24px;font-size:10px">BY</div><span style="font-weight:600; font-size:14px">바이빗</span></div>
+          <span class="mono text-orange" style="font-size:13px">38%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill progress-fill-orange" style="width:38%"></div></div>
+        <div class="text-muted mt-8" style="font-size:11px">2023년 6월 ~ 2023년 10월 처리 중...</div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">총 평가액</div><div class="stat-value">₩86.2M</div></div>
+        <div class="stat-card"><div class="stat-label">투자 원금</div><div class="stat-value text-blue" style="font-size:14px">수집 완료 후 계산</div></div>
+        <div class="stat-card"><div class="stat-label">수익률</div><div class="stat-value text-blue" style="font-size:14px">수집 완료 후 계산</div></div>
+        <div class="stat-card"><div class="stat-label">예상 세금</div><div class="stat-value text-blue" style="font-size:14px">수집 완료 후 계산</div></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 15: Dashboard Partial Failure ==================== -->
+<div class="screen" id="screen-dashboard-partial">
+  <div class="layout-sidebar">
+    <nav class="sidebar">
+      <div><div class="sidebar-section"><div class="sidebar-label">메인</div><div class="sidebar-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>대시보드</div></div></div>
+      <div class="sidebar-user"><div class="sidebar-user-avatar">김</div><div class="sidebar-user-info"><div class="sidebar-user-name">김다날</div><div class="sidebar-user-type">kakao</div></div></div>
+    </nav>
+    <main class="content">
+      <h1 class="heading mb-20" style="font-size:22px; font-weight:800">대시보드</h1>
+      <div class="banner banner-red mb-20">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="7"/><path d="M7 7l4 4M11 7l-4 4"/></svg>
+        <div style="flex:1">
+          <div style="font-weight:600">바이빗 동기화 실패</div>
+          <div style="font-size:12px; opacity:0.8">API Rate Limit 초과. 잠시 후 다시 시도하세요.</div>
+        </div>
+        <button class="btn btn-sm" style="background:rgba(239,68,68,0.2);color:var(--red);border:none">재시도</button>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">총 평가액</div><div class="stat-value">₩78.1M</div><div class="stat-sub text-red">3/4 거래소</div></div>
+        <div class="stat-card"><div class="stat-label">투자 원금</div><div class="stat-value">₩65.0M</div><div class="stat-sub text-red">바이빗 제외</div></div>
+        <div class="stat-card"><div class="stat-label">수익률</div><div class="stat-value text-green">+20.2%</div><div class="stat-sub text-red">부분 데이터</div></div>
+        <div class="stat-card"><div class="stat-label">예상 세금</div><div class="stat-value text-muted">--</div><div class="stat-sub">전체 수집 필요</div></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 16: Dashboard Tax Stale ==================== -->
+<div class="screen" id="screen-dashboard-stale">
+  <div class="layout-sidebar">
+    <nav class="sidebar">
+      <div><div class="sidebar-section"><div class="sidebar-label">메인</div><div class="sidebar-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>대시보드</div></div></div>
+      <div class="sidebar-user"><div class="sidebar-user-avatar">김</div><div class="sidebar-user-info"><div class="sidebar-user-name">김다날</div><div class="sidebar-user-type">kakao</div></div></div>
+    </nav>
+    <main class="content">
+      <h1 class="heading mb-20" style="font-size:22px; font-weight:800">대시보드</h1>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">총 평가액</div><div class="stat-value">₩86.2M</div></div>
+        <div class="stat-card"><div class="stat-label">투자 원금</div><div class="stat-value">₩72.0M</div></div>
+        <div class="stat-card"><div class="stat-label">수익률</div><div class="stat-value text-green">+19.8%</div></div>
+        <div class="stat-card" style="border-color:rgba(253,224,71,0.3);background:rgba(253,224,71,0.04)">
+          <div class="flex justify-between items-center">
+            <div class="stat-label">예상 세금</div>
+            <span class="badge badge-yellow" style="font-size:10px">재계산 필요</span>
+          </div>
+          <div class="stat-value text-orange">₩1.54M</div>
+          <div class="stat-sub text-orange">새 거래 데이터 미반영</div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 17: Dashboard Empty ==================== -->
+<div class="screen" id="screen-dashboard-empty">
+  <div class="layout-sidebar">
+    <nav class="sidebar">
+      <div><div class="sidebar-section"><div class="sidebar-label">메인</div><div class="sidebar-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>대시보드</div></div></div>
+      <div class="sidebar-user"><div class="sidebar-user-avatar">김</div><div class="sidebar-user-info"><div class="sidebar-user-name">김다날</div><div class="sidebar-user-type">kakao</div></div></div>
+    </nav>
+    <main class="content">
+      <h1 class="heading mb-20" style="font-size:22px; font-weight:800">대시보드</h1>
+      <div class="flex items-center justify-center" style="min-height:400px">
+        <div class="text-center">
+          <div style="width:72px;height:72px;border-radius:50%;background:var(--glass-bg);display:flex;align-items:center;justify-content:center;margin:0 auto 20px">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101"/><path d="M10.172 13.828a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+          </div>
+          <div style="font-size:18px; font-weight:600; margin-bottom:8px">아직 연동된 거래소가 없어요</div>
+          <div class="text-secondary" style="font-size:14px; margin-bottom:24px">거래소 API Key를 등록하면 자산을 자동으로 불러옵니다</div>
+          <button class="btn btn-primary" onclick="showScreen('exchange-select')">거래소 연동하기</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 18: Dashboard Key Expired ==================== -->
+<div class="screen" id="screen-dashboard-expired">
+  <div class="layout-sidebar">
+    <nav class="sidebar">
+      <div><div class="sidebar-section"><div class="sidebar-label">메인</div><div class="sidebar-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>대시보드</div></div></div>
+      <div class="sidebar-user"><div class="sidebar-user-avatar">김</div><div class="sidebar-user-info"><div class="sidebar-user-name">김다날</div><div class="sidebar-user-type">kakao</div></div></div>
+    </nav>
+    <main class="content">
+      <h1 class="heading mb-20" style="font-size:22px; font-weight:800">대시보드</h1>
+      <div class="banner banner-red mb-20">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="12" height="9" rx="1"/><path d="M6 6V4.5a3 3 0 016 0V6"/></svg>
+        <div style="flex:1">
+          <div style="font-weight:600">바이낸스 API Key가 만료되었습니다</div>
+          <div style="font-size:12px; opacity:0.8">새 API Key를 발급받아 등록해주세요</div>
+        </div>
+        <button class="btn btn-sm" style="background:rgba(239,68,68,0.2);color:var(--red);border:none" onclick="showScreen('modal-edit-key')">Key 재등록</button>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">총 평가액</div><div class="stat-value">₩78.1M</div><div class="stat-sub text-red">바이낸스 제외</div></div>
+        <div class="stat-card"><div class="stat-label">투자 원금</div><div class="stat-value">₩65.0M</div></div>
+        <div class="stat-card"><div class="stat-label">수익률</div><div class="stat-value text-green">+20.2%</div></div>
+        <div class="stat-card"><div class="stat-label">예상 세금</div><div class="stat-value text-muted">--</div></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 19: Exchange Management ==================== -->
+<div class="screen" id="screen-exchange-manage">
+  <div class="layout-sidebar">
+    <nav class="sidebar">
+      <div>
+        <div class="sidebar-section"><div class="sidebar-label">메인</div>
+          <div class="sidebar-item" onclick="showScreen('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>대시보드</div>
+          <div class="sidebar-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>거래소 연동</div>
+        </div>
+        <div class="sidebar-section"><div class="sidebar-label">분석</div>
+          <div class="sidebar-item" onclick="showScreen('tax-calc')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 7h6m-6 4h6m-6 4h4M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>세금 계산</div>
+          <div class="sidebar-item" onclick="showScreen('risk')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/></svg>리스크 분석</div>
+        </div>
+      </div>
+      <div class="sidebar-user"><div class="sidebar-user-avatar">김</div><div class="sidebar-user-info"><div class="sidebar-user-name">김다날</div><div class="sidebar-user-type">kakao</div></div></div>
+    </nav>
+    <main class="content">
+      <div class="flex justify-between items-center mb-24">
+        <h1 class="heading" style="font-size:22px; font-weight:800">거래소 관리</h1>
+        <button class="btn btn-primary btn-sm" onclick="showScreen('exchange-select')">+ 새 거래소 연동</button>
+      </div>
+
+      <div class="mb-24">
+        <div class="exchange-card">
+          <div class="exchange-icon exchange-upbit">U</div>
+          <div style="flex:1">
+            <div class="flex items-center gap-8"><span style="font-weight:600">업비트</span><span class="badge badge-green">연결됨</span></div>
+            <div class="text-muted" style="font-size:12px">마지막 동기화: 5분 전</div>
+          </div>
+          <div class="flex gap-8">
+            <button class="btn btn-secondary btn-sm" onclick="showScreen('modal-edit-key')">Key 수정</button>
+            <button class="btn btn-danger btn-sm" onclick="showScreen('modal-delete-key')">삭제</button>
+          </div>
+        </div>
+        <div class="exchange-card">
+          <div class="exchange-icon exchange-binance">B</div>
+          <div style="flex:1">
+            <div class="flex items-center gap-8"><span style="font-weight:600">바이낸스</span><span class="badge badge-green">연결됨</span></div>
+            <div class="text-muted" style="font-size:12px">마지막 동기화: 12분 전</div>
+          </div>
+          <div class="flex gap-8">
+            <button class="btn btn-secondary btn-sm" onclick="showScreen('modal-edit-key')">Key 수정</button>
+            <button class="btn btn-danger btn-sm" onclick="showScreen('modal-delete-key')">삭제</button>
+          </div>
+        </div>
+        <div class="exchange-card">
+          <div class="exchange-icon exchange-bybit">BY</div>
+          <div style="flex:1">
+            <div class="flex items-center gap-8"><span style="font-weight:600">바이빗</span><span class="badge badge-orange">동기화 지연</span></div>
+            <div class="text-muted" style="font-size:12px">마지막 동기화: 2시간 전</div>
+          </div>
+          <div class="flex gap-8">
+            <button class="btn btn-secondary btn-sm">Key 수정</button>
+            <button class="btn btn-danger btn-sm">삭제</button>
+          </div>
+        </div>
+        <div class="exchange-card">
+          <div class="exchange-icon exchange-korbit">K</div>
+          <div style="flex:1">
+            <div class="flex items-center gap-8"><span style="font-weight:600">코빗</span><span class="badge badge-green">연결됨</span></div>
+            <div class="text-muted" style="font-size:12px">마지막 동기화: 8분 전</div>
+          </div>
+          <div class="flex gap-8">
+            <button class="btn btn-secondary btn-sm">Key 수정</button>
+            <button class="btn btn-danger btn-sm">삭제</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="glass" style="padding:20px; border-radius:16px">
+          <div class="section-title" style="font-size:15px">동기화 설정</div>
+          <div class="flex justify-between items-center mb-12">
+            <span style="font-size:13px">자동 동기화</span>
+            <div style="width:44px;height:24px;border-radius:12px;background:var(--green);position:relative;cursor:pointer">
+              <div style="width:20px;height:20px;border-radius:50%;background:#fff;position:absolute;top:2px;right:2px;transition:0.2s"></div>
+            </div>
+          </div>
+          <div class="flex justify-between items-center">
+            <span style="font-size:13px">동기화 주기</span>
+            <span class="mono text-secondary" style="font-size:13px">15분</span>
+          </div>
+        </div>
+        <div class="glass" style="padding:20px; border-radius:16px">
+          <div class="section-title" style="font-size:15px">서버 IP</div>
+          <div class="flex items-center justify-between">
+            <span class="mono" style="font-size:14px">43.201.xx.xxx</span>
+            <button class="copy-btn">복사</button>
+          </div>
+          <div class="text-muted mt-8" style="font-size:12px">거래소 API Key 발급 시 이 IP를 허용 목록에 추가하세요</div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 20: Tax Calculation ==================== -->
+<div class="screen" id="screen-tax-calc">
+  <div class="layout-sidebar">
+    <nav class="sidebar">
+      <div>
+        <div class="sidebar-section"><div class="sidebar-label">메인</div>
+          <div class="sidebar-item" onclick="showScreen('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>대시보드</div>
+          <div class="sidebar-item" onclick="showScreen('exchange-manage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>거래소 연동</div>
+        </div>
+        <div class="sidebar-section"><div class="sidebar-label">분석</div>
+          <div class="sidebar-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 7h6m-6 4h6m-6 4h4M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>세금 계산</div>
+          <div class="sidebar-item" onclick="showScreen('risk')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/></svg>리스크 분석</div>
+        </div>
+      </div>
+      <div class="sidebar-user"><div class="sidebar-user-avatar">김</div><div class="sidebar-user-info"><div class="sidebar-user-name">김다날</div><div class="sidebar-user-type">kakao</div></div></div>
+    </nav>
+    <main class="content">
+      <h1 class="heading mb-8" style="font-size:22px; font-weight:800">세금 계산</h1>
+      <p class="text-secondary mb-20" style="font-size:13px">2025년 귀속 암호화폐 양도소득세 시뮬레이션</p>
+
+      <div class="method-selector">
+        <button class="method-btn active">이동평균법</button>
+        <button class="method-btn">FIFO (선입선출)</button>
+        <button class="method-btn">총평균법</button>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">양도금액</div><div class="stat-value" style="font-size:18px">₩32,450,000</div></div>
+        <div class="stat-card"><div class="stat-label">취득가액</div><div class="stat-value" style="font-size:18px">₩24,320,000</div></div>
+        <div class="stat-card"><div class="stat-label">양도차익</div><div class="stat-value text-green" style="font-size:18px">₩8,130,000</div></div>
+        <div class="stat-card"><div class="stat-label">기본공제</div><div class="stat-value" style="font-size:18px">₩2,500,000</div></div>
+      </div>
+
+      <div class="glass mb-24" style="padding:28px; border-radius:16px; text-align:center; border-color:rgba(16,185,129,0.2); background:rgba(16,185,129,0.04)">
+        <div style="font-size:13px; color:var(--text-muted); margin-bottom:8px">예상 납부 세액 (이동평균법)</div>
+        <div class="mono" style="font-size:36px; font-weight:800; color:var(--green)">₩1,386,000</div>
+        <div class="text-secondary mt-8" style="font-size:12px">과세표준 ₩5,630,000 x 세율 22% (지방소득세 포함)</div>
+      </div>
+
+      <div class="ai-card mb-24">
+        <div class="ai-card-header">
+          <div class="ai-icon">&#9733;</div>
+          <div class="ai-card-title">AI 세금 분석</div>
+        </div>
+        <div class="ai-card-body">
+          이동평균법이 현재 포트폴리오에서 가장 유리합니다. FIFO 대비 약 ₩180,000 절세 효과가 있습니다.
+          연말까지 추가 매도 계획이 없다면, 기본공제 ₩2,500,000을 초과하지 않는 범위 내에서 손실 실현을 고려해보세요.
+        </div>
+      </div>
+
+      <div class="glass" style="border-radius:16px; overflow:hidden">
+        <div style="padding:16px 20px; border-bottom:1px solid var(--glass-border)">
+          <span style="font-weight:600; font-size:15px">거래 내역</span>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>일시</th><th>거래소</th><th>코인</th><th>유형</th><th>수량</th><th>단가</th><th>금액</th><th>손익</th></tr></thead>
+          <tbody>
+            <tr><td class="mono text-secondary">2025-03-15</td><td><span class="badge badge-blue">업비트</span></td><td>BTC</td><td class="text-red">매도</td><td class="mono">0.1</td><td class="mono">₩72,400,000</td><td class="mono">₩7,240,000</td><td class="mono text-green">+₩1,240,000</td></tr>
+            <tr><td class="mono text-secondary">2025-02-28</td><td><span class="badge badge-orange">바이낸스</span></td><td>SOL</td><td class="text-red">매도</td><td class="mono">20</td><td class="mono">$108.50</td><td class="mono">$2,170</td><td class="mono text-green">+$270</td></tr>
+            <tr><td class="mono text-secondary">2025-02-10</td><td><span class="badge badge-blue">업비트</span></td><td>ETH</td><td class="text-green">매수</td><td class="mono">1.5</td><td class="mono">₩3,850,000</td><td class="mono">₩5,775,000</td><td class="mono text-muted">--</td></tr>
+            <tr><td class="mono text-secondary">2025-01-22</td><td><span class="badge badge-orange">바이낸스</span></td><td>BTC</td><td class="text-green">매수</td><td class="mono">0.2</td><td class="mono">$43,200</td><td class="mono">$8,640</td><td class="mono text-muted">--</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 21: Tax Stale ==================== -->
+<div class="screen" id="screen-tax-stale">
+  <div class="layout-sidebar">
+    <nav class="sidebar">
+      <div>
+        <div class="sidebar-section"><div class="sidebar-label">분석</div>
+          <div class="sidebar-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 7h6m-6 4h6m-6 4h4M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>세금 계산</div>
+        </div>
+      </div>
+      <div class="sidebar-user"><div class="sidebar-user-avatar">김</div><div class="sidebar-user-info"><div class="sidebar-user-name">김다날</div><div class="sidebar-user-type">kakao</div></div></div>
+    </nav>
+    <main class="content">
+      <h1 class="heading mb-20" style="font-size:22px; font-weight:800">세금 계산</h1>
+
+      <div class="banner banner-yellow mb-20">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="7"/><path d="M9 6v3m0 3h.01"/></svg>
+        <div style="flex:1">
+          <div style="font-weight:600">새 거래 데이터가 추가되었습니다</div>
+          <div style="font-size:12px; opacity:0.8">최신 데이터를 반영하려면 재계산이 필요합니다</div>
+        </div>
+        <button class="btn btn-sm" style="background:rgba(253,224,71,0.15);color:#fbbf24;border:none">재계산</button>
+      </div>
+
+      <div class="stale-content">
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-label">양도금액</div><div class="stat-value" style="font-size:18px">₩28,100,000</div></div>
+          <div class="stat-card"><div class="stat-label">취득가액</div><div class="stat-value" style="font-size:18px">₩21,500,000</div></div>
+          <div class="stat-card"><div class="stat-label">양도차익</div><div class="stat-value text-green" style="font-size:18px">₩6,600,000</div></div>
+          <div class="stat-card"><div class="stat-label">기본공제</div><div class="stat-value" style="font-size:18px">₩2,500,000</div></div>
+        </div>
+        <div class="glass" style="padding:24px; border-radius:16px; text-align:center">
+          <div style="font-size:13px; color:var(--text-muted); margin-bottom:4px">이전 계산 결과</div>
+          <div class="mono" style="font-size:28px; font-weight:700; color:var(--text-muted)">₩1,012,000</div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 22: Risk Analysis ==================== -->
+<div class="screen" id="screen-risk">
+  <div class="layout-sidebar">
+    <nav class="sidebar">
+      <div>
+        <div class="sidebar-section"><div class="sidebar-label">메인</div>
+          <div class="sidebar-item" onclick="showScreen('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>대시보드</div>
+        </div>
+        <div class="sidebar-section"><div class="sidebar-label">분석</div>
+          <div class="sidebar-item" onclick="showScreen('tax-calc')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 7h6m-6 4h6m-6 4h4M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>세금 계산</div>
+          <div class="sidebar-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/></svg>리스크 분석</div>
+        </div>
+      </div>
+      <div class="sidebar-user"><div class="sidebar-user-avatar">김</div><div class="sidebar-user-info"><div class="sidebar-user-name">김다날</div><div class="sidebar-user-type">kakao</div></div></div>
+    </nav>
+    <main class="content">
+      <h1 class="heading mb-8" style="font-size:22px; font-weight:800">리스크 분석</h1>
+      <p class="text-secondary mb-24" style="font-size:13px">포트폴리오의 위험도와 최적화 제안</p>
+
+      <div class="flex gap-24 mb-24">
+        <div class="glass" style="padding:28px; border-radius:16px; text-align:center; min-width:200px">
+          <div class="risk-ring" style="margin:0 auto 12px">
+            <svg width="140" height="140" viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/>
+              <circle cx="70" cy="70" r="58" fill="none" stroke="var(--orange)" stroke-width="8"
+                stroke-dasharray="247 365" stroke-linecap="round" transform="rotate(-90 70 70)"
+                style="filter: drop-shadow(0 0 8px rgba(245,158,11,0.4))"/>
+            </svg>
+            <div style="position:absolute;text-align:center">
+              <div class="value text-orange">68</div>
+              <div class="label">/ 100</div>
+            </div>
+          </div>
+          <div class="badge badge-orange" style="font-size:13px; padding:5px 14px">중간 위험</div>
+        </div>
+
+        <div style="flex:1">
+          <div class="stat-grid" style="grid-template-columns:repeat(2,1fr)">
+            <div class="stat-card">
+              <div class="stat-label">VaR (95%)</div>
+              <div class="stat-value text-red" style="font-size:18px">-₩2.76M</div>
+              <div class="stat-sub">일일 최대 손실 추정</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">샤프 비율</div>
+              <div class="stat-value text-green" style="font-size:18px">1.24</div>
+              <div class="stat-sub">위험 대비 수익 양호</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">변동성 (30일)</div>
+              <div class="stat-value text-orange" style="font-size:18px">42.3%</div>
+              <div class="stat-sub">연환산 변동성</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">MDD</div>
+              <div class="stat-value text-red" style="font-size:18px">-28.5%</div>
+              <div class="stat-sub">최대 낙폭</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass mb-24" style="border-radius:16px; overflow:hidden">
+        <div style="padding:16px 20px; border-bottom:1px solid var(--glass-border)">
+          <span style="font-weight:600; font-size:15px">리밸런싱 제안</span>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>코인</th><th>현재 비중</th><th>제안 비중</th><th>조정</th><th>사유</th></tr></thead>
+          <tbody>
+            <tr><td class="flex items-center gap-8"><div class="coin-icon coin-btc" style="width:24px;height:24px;font-size:9px">B</div>BTC</td><td class="mono">35%</td><td class="mono">30%</td><td class="mono text-red">-5%</td><td class="text-secondary" style="font-size:12px">과집중 해소</td></tr>
+            <tr><td class="flex items-center gap-8"><div class="coin-icon coin-eth" style="width:24px;height:24px;font-size:9px">E</div>ETH</td><td class="mono">25%</td><td class="mono">25%</td><td class="mono text-muted">0%</td><td class="text-secondary" style="font-size:12px">적정 비중</td></tr>
+            <tr><td class="flex items-center gap-8"><div class="coin-icon coin-xrp" style="width:24px;height:24px;font-size:9px">X</div>XRP</td><td class="mono">15%</td><td class="mono">15%</td><td class="mono text-muted">0%</td><td class="text-secondary" style="font-size:12px">유지</td></tr>
+            <tr><td class="flex items-center gap-8"><div class="coin-icon coin-sol" style="width:24px;height:24px;font-size:9px">S</div>SOL</td><td class="mono">15%</td><td class="mono">20%</td><td class="mono text-green">+5%</td><td class="text-secondary" style="font-size:12px">성장성 대비 저비중</td></tr>
+            <tr><td>스테이블코인</td><td class="mono">0%</td><td class="mono">10%</td><td class="mono text-green">+10%</td><td class="text-secondary" style="font-size:12px">변동성 헷지</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ai-card">
+        <div class="ai-card-header">
+          <div class="ai-icon">&#9733;</div>
+          <div class="ai-card-title">AI 리스크 분석</div>
+        </div>
+        <div class="ai-card-body">
+          현재 포트폴리오는 BTC에 35%가 집중되어 있어, 비트코인 가격 하락 시 전체 포트폴리오에 큰 영향을 줄 수 있습니다.
+          스테이블코인을 10% 편입하면 VaR을 약 15% 줄일 수 있으며, 샤프 비율도 1.24에서 1.42로 개선될 것으로 예상됩니다.
+          또한 거래소 분산도가 양호하여 거래소 리스크는 낮은 편입니다.
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 23: Settings ==================== -->
+<div class="screen" id="screen-settings">
+  <div class="layout-sidebar">
+    <nav class="sidebar">
+      <div>
+        <div class="sidebar-section"><div class="sidebar-label">메인</div>
+          <div class="sidebar-item" onclick="showScreen('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>대시보드</div>
+        </div>
+        <div class="sidebar-section"><div class="sidebar-label">설정</div>
+          <div class="sidebar-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>설정</div>
+        </div>
+      </div>
+      <div class="sidebar-user"><div class="sidebar-user-avatar">김</div><div class="sidebar-user-info"><div class="sidebar-user-name">김다날</div><div class="sidebar-user-type">kakao</div></div></div>
+    </nav>
+    <main class="content">
+      <h1 class="heading mb-24" style="font-size:22px; font-weight:800">설정</h1>
+
+      <div class="glass mb-24" style="padding:24px; border-radius:16px">
+        <div class="section-title" style="font-size:15px">계정 정보</div>
+        <div class="flex flex-col gap-16">
+          <div class="flex justify-between"><span class="text-secondary" style="font-size:13px">이름</span><span style="font-size:13px">김다날</span></div>
+          <div class="flex justify-between"><span class="text-secondary" style="font-size:13px">로그인 방식</span><span style="font-size:13px" class="flex items-center gap-4"><span class="badge badge-yellow" style="color:var(--kakao-brown)">카카오</span></span></div>
+          <div class="flex justify-between"><span class="text-secondary" style="font-size:13px">가입일</span><span class="mono" style="font-size:13px">2025-01-15</span></div>
+          <div class="flex justify-between"><span class="text-secondary" style="font-size:13px">이메일</span><span style="font-size:13px">kim***@kakao.com</span></div>
+        </div>
+      </div>
+
+      <div class="glass mb-24" style="padding:24px; border-radius:16px">
+        <div class="section-title" style="font-size:15px">구독 플랜</div>
+        <div class="three-col">
+          <div class="pricing-card current">
+            <div class="badge badge-blue mb-12">현재 플랜</div>
+            <div style="font-size:18px; font-weight:700; margin-bottom:4px">Free</div>
+            <div class="mono" style="font-size:24px; font-weight:700; margin-bottom:12px">₩0</div>
+            <div class="text-secondary" style="font-size:12px; line-height:1.8">
+              거래소 2개 연동<br>
+              기본 세금 계산<br>
+              월 5회 AI 분석
+            </div>
+          </div>
+          <div class="pricing-card">
+            <div class="badge badge-purple mb-12">추천</div>
+            <div style="font-size:18px; font-weight:700; margin-bottom:4px">Pro</div>
+            <div class="mono" style="font-size:24px; font-weight:700; margin-bottom:12px">₩9,900<span class="text-muted" style="font-size:12px">/월</span></div>
+            <div class="text-secondary" style="font-size:12px; line-height:1.8">
+              거래소 무제한<br>
+              고급 세금 시뮬레이션<br>
+              무제한 AI 분석<br>
+              리밸런싱 알림
+            </div>
+            <button class="btn btn-primary btn-sm w-full mt-16">업그레이드</button>
+          </div>
+          <div class="pricing-card">
+            <div class="badge badge-green mb-12">합리적</div>
+            <div style="font-size:18px; font-weight:700; margin-bottom:4px">Pay-per-use</div>
+            <div class="mono" style="font-size:24px; font-weight:700; margin-bottom:12px">종량제</div>
+            <div class="text-secondary" style="font-size:12px; line-height:1.8">
+              세금 계산 ₩1,000/회<br>
+              AI 분석 ₩500/회<br>
+              리스크 리포트 ₩2,000/회
+            </div>
+            <button class="btn btn-secondary btn-sm w-full mt-16">선택</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-12">
+        <button class="btn btn-danger" onclick="showScreen('login')">로그아웃</button>
+        <button class="btn btn-secondary" style="color:var(--text-muted)">회원 탈퇴</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 24: Modal Edit Key ==================== -->
+<div class="screen" id="screen-modal-edit-key">
+  <div class="layout-sidebar">
+    <nav class="sidebar">
+      <div><div class="sidebar-section"><div class="sidebar-label">메인</div><div class="sidebar-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>거래소 연동</div></div></div>
+      <div class="sidebar-user"><div class="sidebar-user-avatar">김</div><div class="sidebar-user-info"><div class="sidebar-user-name">김다날</div><div class="sidebar-user-type">kakao</div></div></div>
+    </nav>
+    <main class="content" style="position:relative">
+      <div style="opacity:0.3; pointer-events:none">
+        <h1 class="heading mb-24" style="font-size:22px">거래소 관리</h1>
+        <div class="exchange-card"><div class="exchange-icon exchange-upbit">U</div><div style="flex:1"><div style="font-weight:600">업비트</div></div></div>
+      </div>
+      <div class="modal-overlay" style="position:absolute; border-radius:16px">
+        <div class="modal-card">
+          <div class="flex items-center gap-12 mb-16">
+            <div class="exchange-icon exchange-upbit">U</div>
+            <div class="modal-title">업비트 API Key 수정</div>
+          </div>
+          <div class="modal-desc">새로운 API Key를 입력하세요. 기존 Key는 덮어씌워집니다.</div>
+          <div class="input-group">
+            <label>Access Key</label>
+            <input class="input-field" type="text" placeholder="새 Access Key 입력">
+          </div>
+          <div class="input-group">
+            <label>Secret Key</label>
+            <input class="input-field" type="password" placeholder="새 Secret Key 입력">
+          </div>
+          <div class="flex gap-12 mt-24">
+            <button class="btn btn-secondary" style="flex:1" onclick="showScreen('exchange-manage')">취소</button>
+            <button class="btn btn-primary" style="flex:1" onclick="showScreen('exchange-manage')">저장</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 25: Modal Delete Key ==================== -->
+<div class="screen" id="screen-modal-delete-key">
+  <div class="layout-sidebar">
+    <nav class="sidebar">
+      <div><div class="sidebar-section"><div class="sidebar-label">메인</div><div class="sidebar-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>거래소 연동</div></div></div>
+      <div class="sidebar-user"><div class="sidebar-user-avatar">김</div><div class="sidebar-user-info"><div class="sidebar-user-name">김다날</div><div class="sidebar-user-type">kakao</div></div></div>
+    </nav>
+    <main class="content" style="position:relative">
+      <div style="opacity:0.3; pointer-events:none">
+        <h1 class="heading mb-24" style="font-size:22px">거래소 관리</h1>
+        <div class="exchange-card"><div class="exchange-icon exchange-upbit">U</div><div style="flex:1"><div style="font-weight:600">업비트</div></div></div>
+      </div>
+      <div class="modal-overlay" style="position:absolute; border-radius:16px">
+        <div class="modal-card">
+          <div class="flex items-center gap-12 mb-16">
+            <div style="width:40px;height:40px;border-radius:50%;background:rgba(239,68,68,0.12);display:flex;align-items:center;justify-content:center">
+              <svg width="20" height="20" fill="none" stroke="var(--red)" stroke-width="2"><path d="M3 6h14M8 6V4a1 1 0 011-1h2a1 1 0 011 1v2m2 0v10a2 2 0 01-2 2H6a2 2 0 01-2-2V6h12z"/></svg>
+            </div>
+            <div class="modal-title">거래소 연동 삭제</div>
+          </div>
+          <div class="modal-desc">
+            업비트 연동을 삭제하면 해당 거래소의 모든 데이터(자산, 거래 내역, 수집 데이터)가 삭제됩니다.
+            이 작업은 되돌릴 수 없습니다.
+          </div>
+          <div class="flex gap-12">
+            <button class="btn btn-secondary" style="flex:1" onclick="showScreen('exchange-manage')">취소</button>
+            <button class="btn btn-danger" style="flex:1" onclick="showScreen('exchange-manage')">삭제</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 26: Modal Session Expired ==================== -->
+<div class="screen" id="screen-modal-session">
+  <div class="layout-sidebar">
+    <nav class="sidebar">
+      <div><div class="sidebar-section"><div class="sidebar-label">메인</div><div class="sidebar-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>대시보드</div></div></div>
+      <div class="sidebar-user"><div class="sidebar-user-avatar">김</div><div class="sidebar-user-info"><div class="sidebar-user-name">김다날</div><div class="sidebar-user-type">kakao</div></div></div>
+    </nav>
+    <main class="content" style="position:relative">
+      <div style="opacity:0.3; pointer-events:none">
+        <h1 class="heading mb-24" style="font-size:22px">대시보드</h1>
+        <div class="stat-grid"><div class="stat-card"><div class="stat-label">총 평가액</div><div class="stat-value">₩86.2M</div></div></div>
+      </div>
+      <div class="modal-overlay" style="position:absolute; border-radius:16px">
+        <div class="modal-card text-center">
+          <div style="width:56px;height:56px;border-radius:50%;background:rgba(245,158,11,0.12);display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+            <svg width="24" height="24" fill="none" stroke="var(--orange)" stroke-width="2"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/><circle cx="12" cy="16" r="1"/></svg>
+          </div>
+          <div class="modal-title" style="margin-bottom:8px">로그인이 만료되었습니다</div>
+          <div class="modal-desc">보안을 위해 세션이 종료되었습니다. 다시 로그인해주세요.</div>
+          <button class="btn btn-primary w-full" onclick="showScreen('login')">다시 로그인</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+</div><!-- end main-area -->
+
+<script>
+const screens = [
+  { id: 'market', label: '1. 시세', group: 'public' },
+  { id: 'coin-detail', label: '2. 코인 상세', group: 'public' },
+  { id: 'login', label: '3. 로그인', group: 'auth' },
+  { id: 'callback', label: '4. 콜백', group: 'auth' },
+  { id: 'onboarding', label: '5. 온보딩', group: 'auth' },
+  { id: 'exchange-select', label: '6. 거래소 선택', group: 'auth' },
+  { id: 'ip-guide', label: '7. IP 안내', group: 'auth' },
+  { id: 'key-input', label: '8. Key 입력', group: 'auth' },
+  { id: 'verify', label: '9. 검증', group: 'auth' },
+  { id: 'collect-select', label: '10. 수집 선택', group: 'auth' },
+  { id: 'dashboard', label: '11. 대시보드', group: 'dashboard' },
+  { id: 'dashboard-sync', label: '12. 동기화 중', group: 'dashboard' },
+  { id: 'dashboard-precollect', label: '13. 수집 전', group: 'dashboard' },
+  { id: 'dashboard-parallel', label: '14. 병렬 수집', group: 'dashboard' },
+  { id: 'dashboard-partial', label: '15. 부분 완료', group: 'dashboard' },
+  { id: 'dashboard-stale', label: '16. 세금 stale', group: 'dashboard' },
+  { id: 'dashboard-empty', label: '17. 빈 대시보드', group: 'dashboard' },
+  { id: 'dashboard-expired', label: '18. Key 만료', group: 'dashboard' },
+  { id: 'exchange-manage', label: '19. 거래소 관리', group: 'dashboard' },
+  { id: 'tax-calc', label: '20. 세금 계산', group: 'dashboard' },
+  { id: 'tax-stale', label: '21. 세금 stale', group: 'dashboard' },
+  { id: 'risk', label: '22. 리스크', group: 'dashboard' },
+  { id: 'settings', label: '23. 설정', group: 'dashboard' },
+  { id: 'modal-edit-key', label: '24. Key 수정', group: 'modal' },
+  { id: 'modal-delete-key', label: '25. Key 삭제', group: 'modal' },
+  { id: 'modal-session', label: '26. 세션 만료', group: 'modal' },
+];
+
+// Build tab bar
+const tabBar = document.getElementById('tabBar');
+screens.forEach(s => {
+  const btn = document.createElement('button');
+  btn.textContent = s.label;
+  btn.dataset.screen = s.id;
+  btn.onclick = () => showScreen(s.id);
+  tabBar.appendChild(btn);
+});
+
+function showScreen(id) {
+  // Hide all screens
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  // Show target
+  const target = document.getElementById('screen-' + id);
+  if (target) target.classList.add('active');
+
+  // Update tab bar
+  tabBar.querySelectorAll('button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.screen === id);
+  });
+
+  // Scroll tab into view
+  const activeTab = tabBar.querySelector('button.active');
+  if (activeTab) activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+
+  // Update top nav
+  const screenDef = screens.find(s => s.id === id);
+  const group = screenDef ? screenDef.group : 'public';
+
+  // Update topbar nav active state
+  document.querySelectorAll('.topbar-nav button').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  if (group === 'public') {
+    document.querySelector('[data-nav="public"]')?.classList.add('active');
+  } else if (['dashboard', 'modal'].includes(group)) {
+    document.querySelector('[data-nav="dashboard"]')?.classList.add('active');
+  }
+
+  // Toggle login btn vs avatar
+  const isLoggedIn = ['dashboard', 'modal'].includes(group) || ['onboarding', 'exchange-select', 'ip-guide', 'key-input', 'verify', 'collect-select'].includes(id);
+  document.getElementById('topLoginBtn').style.display = isLoggedIn ? 'none' : 'block';
+  document.getElementById('topAvatar').style.display = isLoggedIn ? 'flex' : 'none';
+}
+
+// Show first screen
+showScreen('market');
+</script>
+</body>
+</html>

@@ -26,8 +26,6 @@ public class Member extends BaseTimeEntity {
     @Column(nullable = false, length = 100)
     private String nickname;
 
-    private String password;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @Builder.Default
@@ -42,10 +40,6 @@ public class Member extends BaseTimeEntity {
 
     private LocalDateTime deletedAt;
 
-    public void updatePassword(String encodedPassword) {
-        this.password = encodedPassword;
-    }
-
     public void updateNickname(String nickname) {
         this.nickname = nickname;
     }
@@ -55,15 +49,10 @@ public class Member extends BaseTimeEntity {
         this.deletedAt = LocalDateTime.now();
         this.email = "withdrawn_" + this.id + "@deleted.com";
         this.nickname = "탈퇴한 사용자";
-        this.password = null;
     }
 
     public void addSocialAccount(SocialAccount socialAccount) {
         this.socialAccounts.add(socialAccount);
         socialAccount.setMember(this);
-    }
-
-    public boolean hasPassword() {
-        return this.password != null;
     }
 }

@@ -9,7 +9,6 @@ import com.danalfintech.cryptotax.member.entity.SocialProvider;
 import com.danalfintech.cryptotax.member.repository.MemberRepository;
 import com.danalfintech.cryptotax.member.repository.SocialAccountRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +22,6 @@ public class MemberService {
     private final MemberRepository memberRepository;
     private final SocialAccountRepository socialAccountRepository;
     private final RefreshTokenService refreshTokenService;
-    private final PasswordEncoder passwordEncoder;
 
     public MemberProfileResponse getMyProfile(String email) {
         Member member = findMemberByEmail(email);
@@ -34,26 +32,6 @@ public class MemberService {
     public void updateNickname(String email, UpdateNicknameRequest request) {
         Member member = findMemberByEmail(email);
         member.updateNickname(request.nickname());
-    }
-
-    @Transactional
-    public void changePassword(String email, ChangePasswordRequest request) {
-        Member member = findMemberByEmail(email);
-
-        if (!member.hasPassword()) {
-            throw new BusinessException(ErrorCode.SOCIAL_LOGIN_ONLY);
-        }
-
-        if (!passwordEncoder.matches(request.currentPassword(), member.getPassword())) {
-            throw new BusinessException(ErrorCode.PASSWORD_MISMATCH);
-        }
-
-        if (passwordEncoder.matches(request.newPassword(), member.getPassword())) {
-            throw new BusinessException(ErrorCode.SAME_PASSWORD);
-        }
-
-        member.updatePassword(passwordEncoder.encode(request.newPassword()));
-        refreshTokenService.logoutAllDevices(member);
     }
 
     @Transactional
@@ -77,7 +55,7 @@ public class MemberService {
         SocialProvider provider = SocialProvider.valueOf(providerName.toUpperCase());
 
         long socialCount = socialAccountRepository.countByMember(member);
-        if (socialCount <= 1 && !member.hasPassword()) {
+        if (socialCount <= 1) {
             throw new BusinessException(ErrorCode.CANNOT_UNLINK_SOCIAL);
         }
 

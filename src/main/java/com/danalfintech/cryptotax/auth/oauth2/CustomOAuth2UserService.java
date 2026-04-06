@@ -47,6 +47,8 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     }
 
     private Member processOAuthLogin(SocialProvider provider, OAuthUserInfo userInfo) {
+        validateRequiredFields(userInfo);
+
         Optional<SocialAccount> existingSocial =
                 socialAccountRepository.findByProviderAndProviderId(provider, userInfo.getProviderId());
         if (existingSocial.isPresent()) {
@@ -56,27 +58,47 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         Optional<Member> existingMember = memberRepository.findByEmailAndDeletedFalse(userInfo.getEmail());
         if (existingMember.isPresent()) {
             Member member = existingMember.get();
-            SocialAccount newSocial = SocialAccount.builder()
-                    .provider(provider)
-                    .providerId(userInfo.getProviderId())
-                    .build();
-            member.addSocialAccount(newSocial);
+            if (!member.getSocialAccounts().isEmpty()) {
+                throw new OAuth2AuthenticationException("이미 가입된 이메일입니다. 기존 로그인 수단으로 이용해주세요.");
+            }
+
+            member.addSocialAccount(createSocialAccount(provider, userInfo));
             return member;
         }
 
         Member newMember = Member.builder()
                 .email(userInfo.getEmail())
-                .nickname(userInfo.getNickname())
+                .nickname(resolveNickname(userInfo))
                 .role(Role.USER)
                 .build();
         memberRepository.save(newMember);
 
-        SocialAccount social = SocialAccount.builder()
+        newMember.addSocialAccount(createSocialAccount(provider, userInfo));
+
+        return newMember;
+    }
+
+    private void validateRequiredFields(OAuthUserInfo userInfo) {
+        if (isBlank(userInfo.getEmail())) {
+            throw new OAuth2AuthenticationException("카카오 이메일 정보가 필요합니다.");
+        }
+    }
+
+    private SocialAccount createSocialAccount(SocialProvider provider, OAuthUserInfo userInfo) {
+        return SocialAccount.builder()
                 .provider(provider)
                 .providerId(userInfo.getProviderId())
                 .build();
-        newMember.addSocialAccount(social);
+    }
 
-        return newMember;
+    private String resolveNickname(OAuthUserInfo userInfo) {
+        if (!isBlank(userInfo.getNickname())) {
+            return userInfo.getNickname();
+        }
+        return "user_" + userInfo.getProviderId();
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 }

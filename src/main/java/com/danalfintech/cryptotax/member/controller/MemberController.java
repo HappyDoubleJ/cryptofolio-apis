@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/members")
+@RequestMapping("/members")
 @RequiredArgsConstructor
 public class MemberController {
 
@@ -29,14 +29,6 @@ public class MemberController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @RequestBody UpdateNicknameRequest request) {
         memberService.updateNickname(userDetails.getEmail(), request);
-        return ResponseEntity.ok().build();
-    }
-
-    @PutMapping("/me/password")
-    public ResponseEntity<Void> changePassword(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            @Valid @RequestBody ChangePasswordRequest request) {
-        memberService.changePassword(userDetails.getEmail(), request);
         return ResponseEntity.ok().build();
     }
 

@@ -17,13 +17,12 @@ member/
 │   ├── SocialAccountRepository.java
 │   └── RefreshTokenRepository.java
 ├── controller/
-│   └── MemberController.java    # /api/members/** 엔드포인트
+│   └── MemberController.java    # /members/** 엔드포인트
 ├── service/
 │   └── MemberService.java       # 프로필 조회/수정, 탈퇴, 소셜 연동 해제
 └── dto/
     ├── MemberProfileResponse.java
     ├── UpdateNicknameRequest.java
-    ├── ChangePasswordRequest.java
     └── SocialAccountResponse.java
 ```
 
@@ -31,12 +30,11 @@ member/
 
 | Method | Path | 설명 | 인증 |
 |--------|------|------|------|
-| GET | `/api/members/me` | 내 프로필 조회 | 필요 |
-| PUT | `/api/members/me` | 닉네임 수정 | 필요 |
-| PUT | `/api/members/me/password` | 비밀번호 변경 | 필요 |
-| DELETE | `/api/members/me` | 회원 탈퇴 | 필요 |
-| GET | `/api/members/me/social` | 소셜 계정 목록 | 필요 |
-| DELETE | `/api/members/me/social/{provider}` | 소셜 연동 해제 | 필요 |
+| GET | `/members/me` | 내 프로필 조회 | 필요 |
+| PUT | `/members/me` | 닉네임 수정 | 필요 |
+| DELETE | `/members/me` | 회원 탈퇴 | 필요 |
+| GET | `/members/me/social` | 소셜 계정 목록 | 필요 |
+| DELETE | `/members/me/social/{provider}` | 소셜 연동 해제 | 필요 |
 
 ## ERD
 
@@ -48,10 +46,9 @@ Member (1) ──── (N) RefreshToken
 ## Member 엔티티 설계
 
 - `email`: UNIQUE. 로그인 식별자.
-- `password`: nullable. 소셜 전용 회원은 null. 자체 가입만 BCrypt 해시.
 - `role`: USER | ADMIN. EnumType.STRING.
 - `deleted` + `deletedAt`: 논리 삭제. 탈퇴 시 개인정보 마스킹.
-- 비즈니스 메서드: `updatePassword()`, `updateNickname()`, `withdraw()`, `addSocialAccount()`, `hasPassword()`.
+- 비즈니스 메서드: `updateNickname()`, `withdraw()`, `addSocialAccount()`.
 
 ## SocialAccount 엔티티 설계
 
@@ -68,31 +65,22 @@ Member (1) ──── (N) RefreshToken
 
 ## 핵심 비즈니스 로직
 
-### 비밀번호 변경 (MemberService)
-1. 현재 비밀번호 확인 (PasswordEncoder.matches)
-2. 새 비밀번호 강도 검증
-3. 이전 비밀번호와 동일 여부 확인
-4. BCrypt 해싱 후 저장
-5. 모든 Refresh Token 삭제 → 전 기기 로그아웃
-
 ### 회원 탈퇴 (MemberService)
 1. Refresh Token 전부 삭제
 2. 소셜 연동 전부 해제
 3. `member.withdraw()` 호출:
    - email → `withdrawn_{id}@deleted.com`
    - nickname → "탈퇴한 사용자"
-   - password → null
    - deleted=true, deletedAt=now()
-4. (스케줄러) 30일 후 물리 삭제
+4. 현재 구현은 논리 삭제까지만 수행
 
 ### 소셜 계정 연동 해제 (MemberService)
 1. 현재 소셜 계정 수 확인
-2. 비밀번호 존재 여부 확인
-3. 소셜 1개 + 비밀번호 없음 → CannotUnlinkException ("최소 1개의 로그인 수단 필요")
-4. 그 외 → 해당 소셜 계정 삭제
+2. 소셜 1개만 남아 있으면 해제 불가
+3. 그 외 → 해당 소셜 계정 삭제
 
 ## Repository 쿼리 패턴
 
 - `MemberRepository`: 모든 조회에 `AndDeletedFalse` 조건 포함.
 - `SocialAccountRepository`: `findByProviderAndProviderId()` — 소셜 로그인 시 기존 연동 확인.
-- `RefreshTokenRepository`: `findByToken()`, `deleteAllByMember()` — 로그아웃, 비밀번호 변경 시.
+- `RefreshTokenRepository`: `findByToken()`, `deleteAllByMember()` — 로그아웃, 탈퇴 시.

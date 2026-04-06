@@ -20,15 +20,10 @@ public enum ErrorCode {
     EXPIRED_TOKEN(HttpStatus.UNAUTHORIZED, "A002", "만료된 토큰입니다."),
     INVALID_REFRESH_TOKEN(HttpStatus.UNAUTHORIZED, "A003", "유효하지 않은 Refresh Token입니다."),
     EXPIRED_REFRESH_TOKEN(HttpStatus.UNAUTHORIZED, "A004", "만료된 Refresh Token입니다. 다시 로그인해주세요."),
-    LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "A005", "이메일 또는 비밀번호가 올바르지 않습니다."),
-    SOCIAL_LOGIN_ONLY(HttpStatus.BAD_REQUEST, "A006", "소셜 로그인으로 가입된 계정입니다."),
 
     // 회원 (M)
-    DUPLICATE_EMAIL(HttpStatus.CONFLICT, "M001", "이미 사용 중인 이메일입니다."),
-    MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "M002", "회원을 찾을 수 없습니다."),
-    CANNOT_UNLINK_SOCIAL(HttpStatus.BAD_REQUEST, "M003", "최소 1개의 로그인 수단이 필요합니다."),
-    SAME_PASSWORD(HttpStatus.BAD_REQUEST, "M004", "현재 비밀번호와 동일한 비밀번호입니다."),
-    PASSWORD_MISMATCH(HttpStatus.BAD_REQUEST, "M005", "현재 비밀번호가 올바르지 않습니다."),
+    MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "M001", "회원을 찾을 수 없습니다."),
+    CANNOT_UNLINK_SOCIAL(HttpStatus.BAD_REQUEST, "M002", "최소 1개의 로그인 수단이 필요합니다."),
 
     // 수집 (COL)
     COLLECTION_ALREADY_IN_PROGRESS(HttpStatus.CONFLICT, "COL001", "이미 진행 중인 수집 작업이 있습니다."),
