@@ -54,6 +54,7 @@ public class SecurityConfig {
                         .successHandler(oAuth2SuccessHandler)
                         .failureHandler(oAuth2FailureHandler))
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                // -> JwtAuthenticationFilter 가 UsernamePasswordAuthenticationFilter 앞에 들어가게 됨!
 
         return http.build();
     }
